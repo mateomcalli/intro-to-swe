@@ -1,11 +1,6 @@
 import "server-only";
 
-export interface UserEntity {
+// Database entities and schema definitions
+export interface User {
   id: string;
-  name: string;
-  email: string;
-  role: string;
-  createdAt: Date;
 }
-
-export type CreateUserInput = Omit<UserEntity, "id" | "createdAt">;

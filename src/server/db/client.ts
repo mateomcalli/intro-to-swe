@@ -1,14 +1,5 @@
 import "server-only";
 
-/**
- * DB connection client instance adapter.
- */
-class DatabaseClient {
-  private connected: boolean = true;
-
-  public isConnected(): boolean {
-    return this.connected;
-  }
-}
-
-export const db = new DatabaseClient();
+// Database client instance configuration
+// Export your ORM / DB connection client (e.g. Prisma, Drizzle, Kysely, or raw SQL driver) here.
+export const db = {};
