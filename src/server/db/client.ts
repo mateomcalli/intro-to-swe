@@ -1,5 +1,6 @@
+// src/server/db/client.ts
 import "server-only";
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 
-// Database client instance configuration
-// Export your ORM / DB connection client (e.g. Prisma, Drizzle, Kysely, or raw SQL driver) here.
-export const db = {};
+export const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
