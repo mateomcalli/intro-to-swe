@@ -32,9 +32,6 @@ src/
 │   ├── (auth)/login/
 │   │   └── page.tsx            # Login screen (/login)
 │   ├── api/users/route.ts      # REST API route handler
-│   ├── users/
-│   │   ├── page.tsx            # User Management page (Server Component)
-│   │   └── actions.ts          # Server Actions controller (handles user forms)
 │   ├── layout.tsx              # Root Layout (shared Header, Nav, and page wrapper)
 │   ├── page.tsx                # Homepage (/ route)
 │   └── globals.css             # Global CSS styling
@@ -43,7 +40,9 @@ src/
 │   └── db/
 │       ├── schema/user.ts      # Database schemas, with example User schema
 │       ├── client.ts           # Database connection logic
-│       └── users.ts            # Database query functions ('server-only')
+│       └── users/
+│           ├── getUsers.ts     # Query: list users ('server-only')
+│           └── createUser.ts   # Write: create a user ('server-only')
 │
 ├── components/                 # UI components, meant to be reusable across the project
 │   ├── ui/
@@ -71,7 +70,6 @@ src/
 - **Key rule:** Code in `app/` should **not** write raw database logic. Instead, it imports helper functions from `src/server/db/`.
 - **Main Files:**
   - `page.tsx`: The page template rendered when a user navigates to a URL.
-  - `actions.ts`: Server Actions that receive form inputs submitted from the user interface.
   - `route.ts`: API endpoints used if an external service or mobile app needs JSON data.
 
 ---
@@ -83,7 +81,7 @@ src/
 - **Contents:**
   - **`schema/`**: Defines database tables and TypeScript entities (e.g., `user.ts`).
   - **`client.ts`**: Handles database connection instances.
-  - **`users.ts`**: Database query helpers (e.g., `getAllUsers()`, `createUser()`).
+  - **`users/`**: Database query helpers, one function per file (`getUsers.ts`, `createUser.ts`).
 
 ---
 
@@ -124,10 +122,10 @@ When a user submits a form on the website, data will flow through the applicatio
     1. src/components/users/user-form.tsx (UI Component captures click)
               │
               ▼
-    2. src/app/users/actions.ts (Server Action receives payload)
+    2. src/app/api/users/route.ts (API route receives payload)
               │
               ▼
-    3. src/server/db/users.ts (Database function validates and saves record)
+    3. src/server/db/users/createUser.ts (Database function validates and saves record)
               │
               ▼
     4. src/server/db/client.ts (Database connection completes operation)
