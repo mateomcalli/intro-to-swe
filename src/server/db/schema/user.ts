@@ -2,5 +2,10 @@ import "server-only";
 
 // Database entities and schema definitions
 export interface User {
-  id: string;
+    userId: string;
+    username: string;
+    password: string;
+    gamesPlayed: number;
+    gamesWon: number;
+    adminStatus: boolean;
 }
