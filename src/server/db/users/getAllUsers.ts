@@ -5,11 +5,11 @@ const input = {
     TableName: "pilot-data"
 }
 
-const getUsers = async () => {
+const getAllUsers = async () => {
     const command = new ScanCommand(input)
     const response = await db.send(command)
 
     return response.Items ?? []
 }
 
-export default getUsers
+export default getAllUsers
