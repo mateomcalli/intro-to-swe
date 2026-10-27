@@ -1,18 +1,18 @@
 import { NextResponse, NextRequest } from "next/server";
 import { User } from "@/server/db/schema/user";
 import { randomUUID } from "crypto";
-import getUsers from "@/server/db/users/getUsers";
+import getAllUsers from "@/server/db/users/getAllUsers";
 import createUser from "@/server/db/users/createUser";
+import { UsernameTakenError } from "@/server/db/users/createUser";
 
-// REST API route handler placeholder
 const GET = async () => {
     try {
-        const allUsers = await getUsers()
+        const allUsers = await getAllUsers()
         return NextResponse.json({ allUsers })
     } catch (e) {
         console.error(e)
         return NextResponse.json(
-          { error: `Internal Server Error on GET: ${String(e)}` }, 
+          { error: `Internal Server Error on GET` }, 
           { status: 500 }
         )
     }
@@ -45,9 +45,17 @@ const POST = async (request: NextRequest) => {
         const responseData = await createUser(userData)
         return NextResponse.json({ responseData })
     } catch (e) {
+        if (e instanceof UsernameTakenError) {
+            return NextResponse.json(
+                { error: `Username already taken` },
+                { status: 409 }
+            )
+        }
+
         console.error(e)
+
         return NextResponse.json(
-            { error: `Internal Server Error on POST: ${String(e)}` }, 
+            { error: `Internal Server Error on POST` }, 
             { status: 500 }
         )
     }
