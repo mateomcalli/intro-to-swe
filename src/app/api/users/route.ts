@@ -5,7 +5,6 @@ import getAllUsers from "@/server/db/users/getAllUsers";
 import createUser from "@/server/db/users/createUser";
 import { UsernameTakenError } from "@/server/db/users/createUser";
 
-// REST API route handler placeholder
 const GET = async () => {
     try {
         const allUsers = await getAllUsers()
@@ -13,7 +12,7 @@ const GET = async () => {
     } catch (e) {
         console.error(e)
         return NextResponse.json(
-          { error: `Internal Server Error on GET: ${String(e)}` }, 
+          { error: `Internal Server Error on GET` }, 
           { status: 500 }
         )
     }

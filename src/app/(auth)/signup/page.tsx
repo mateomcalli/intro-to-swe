@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, useRef, type SubmitEvent, RefObject } from "react";
+import { useState, useRef, type SubmitEvent } from "react";
+import { useRouter } from "next/navigation";
 import axios from "axios";
+import { Button } from "@/components/button";
 
 const LoginPage = () => {
+    const router = useRouter();
     const [status, setStatus] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const formRef = useRef<HTMLFormElement | null>(null);
@@ -23,11 +26,13 @@ const LoginPage = () => {
             });
             setStatus("Account successfully created!");
             formRef.current?.reset()
-            setSubmitting(false)
-        } 
+            setTimeout(() => router.push("/login"), 500)
+        }
 
         catch (err) {
             setStatus(axios.isAxiosError(err) ? err.message : "Something went wrong");
+            formRef.current?.reset()
+            setSubmitting(false)
         }
     };
 
@@ -52,13 +57,9 @@ const LoginPage = () => {
           autoComplete="new-password"
           className="rounded-lg border-1 border-gray-800 bg-white/5 px-3 py-2 outline-none focus:border-gray-600"
         />
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded-lg border-1 border-gray-800 bg-green-900 px-3 py-2 font-medium shadow-lg hover:bg-green-500 disabled:opacity-60"
-        >
+        <Button type="submit" disabled={submitting} className="px-3 py-2">
           {submitting ? "Submitting..." : "Submit"}
-        </button>
+        </Button>
       </form>
 
       {status && <p className="mt-4 text-center text-sm">{status}</p>}
