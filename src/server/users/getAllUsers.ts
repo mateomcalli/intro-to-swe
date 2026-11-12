@@ -1,4 +1,4 @@
-import { db } from "../client";
+import { db } from "../db/client";
 import { ScanCommand } from "@aws-sdk/lib-dynamodb";
 
 const input = {

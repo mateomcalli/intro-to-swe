@@ -1,9 +1,9 @@
 import { NextResponse, NextRequest } from "next/server";
 import { User } from "@/server/db/schema/user";
 import { randomUUID } from "crypto";
-import getAllUsers from "@/server/db/users/getAllUsers";
-import createUser from "@/server/db/users/createUser";
-import { UsernameTakenError } from "@/server/db/users/createUser";
+import getAllUsers from "@/server/users/getAllUsers";
+import createUser from "@/server/users/createUser";
+import { UsernameTakenError } from "@/server/users/createUser";
 import rateLimit from "@/lib/rateLimit";
 
 const GET = async () => {
