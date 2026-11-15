@@ -1,9 +1,10 @@
 import { NextResponse, NextRequest } from "next/server";
 import { User } from "@/server/db/schema/user";
 import { randomUUID } from "crypto";
-import getAllUsers from "@/server/db/users/getAllUsers";
-import createUser from "@/server/db/users/createUser";
-import { UsernameTakenError } from "@/server/db/users/createUser";
+import getAllUsers from "@/server/users/getAllUsers";
+import createUser from "@/server/users/createUser";
+import { UsernameTakenError } from "@/server/users/createUser";
+import rateLimit from "@/lib/rateLimit";
 
 const GET = async () => {
     try {
@@ -30,6 +31,14 @@ export interface User {
 */
 
 const POST = async (request: NextRequest) => {
+    const ip = request.headers.get("x-forwarded-for") ?? "unknown"
+    if (!rateLimit(ip)) {
+        return NextResponse.json(
+            { error: "Too many requests." },
+            { status: 429 }
+        )
+    }
+
     try {
         const { username, password } = await request.json()
 

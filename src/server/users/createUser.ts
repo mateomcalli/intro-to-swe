@@ -1,6 +1,6 @@
-import { db } from "../client";
+import { db } from "../db/client";
 import { PutCommand } from "@aws-sdk/lib-dynamodb";
-import { User } from "../schema/user";
+import { User } from "../db/schema/user";
 import getUser from "./getUser";
 
 const bcrypt = require('bcrypt')
