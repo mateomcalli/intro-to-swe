@@ -22,10 +22,21 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  /* Guess feedback colors from the Figma design */
-  --color-feedback-match: #cdebdb;
+  /* Navbar height, shared with the stage background offset (h-nav / top-nav) */
+  --spacing-nav: 3.5rem;
+
+  /* Theater UI palette (matches the stage art) */
+  --color-stage-surface: #2b1419;
+  --color-stage-surface-hi: #3a1c22;
+  --color-stage-border: #5c3c37;
+  --color-stage-text: #f1e4d3;
+  --color-stage-muted: #a8917f;
+  --color-stage-gold: #e8b77a;
+
+  /* Guess feedback colors */
+  --color-feedback-match: #6fae86;
   --color-feedback-close: #ffd27d;
-  --color-feedback-far: #e5e7eb;
+  --color-feedback-far: #958b8c;
   --color-feedback-ink: #111827;
 }
 

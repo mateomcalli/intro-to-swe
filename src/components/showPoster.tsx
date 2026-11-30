@@ -46,7 +46,7 @@ export function ShowPoster({ title, width = 40 }: ShowPosterProps) {
 
     return (
         <div
-            className={`flex shrink-0 items-center justify-center rounded bg-gray-100 text-sm font-semibold text-gray-500 ${src === undefined ? "animate-pulse" : ""}`}
+            className={`flex shrink-0 items-center justify-center rounded bg-stage-surface-hi text-sm font-semibold text-stage-muted ${src === undefined ? "animate-pulse" : ""}`}
             style={{ width, height }}
             aria-hidden
         >

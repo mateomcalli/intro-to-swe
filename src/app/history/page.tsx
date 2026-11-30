@@ -126,7 +126,7 @@ export default function HistoryPage() {
         {games.length === 0 ? (
           <div className="py-6 text-center">
             <p className="mb-3">You haven’t played any games yet.</p>
-            <Link href="/game" className="text-green-400 underline">
+            <Link href="/" className="text-green-400 underline">
               Play today’s puzzle
             </Link>
           </div>

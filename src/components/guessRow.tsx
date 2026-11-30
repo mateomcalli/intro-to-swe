@@ -43,9 +43,9 @@ export function GuessRow({ guessNumber, result }: GuessRowProps) {
             transition={{ delayChildren: stagger(0.06) }}
         >
             <div className="flex h-16 shrink-0 items-center gap-2.5" style={{ width: TITLE_COLUMN_WIDTH }}>
-                <span className="w-4 shrink-0 text-xs text-gray-500">{guessNumber}</span>
+                <span className="w-4 shrink-0 text-xs text-[#a8917f]">{guessNumber}</span>
                 <ShowPoster title={result.show.title} />
-                <span className={`min-w-0 text-sm leading-5 ${result.correct ? "font-semibold" : "font-medium"}`}>
+                <span className={`min-w-0 text-sm leading-5 text-[#f1e4d3] ${result.correct ? "font-semibold" : "font-medium"}`}>
                     {result.show.title}
                 </span>
             </div>

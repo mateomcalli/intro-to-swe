@@ -66,7 +66,7 @@ export function TitleSearch({ shows, excludeIds, disabled = false, busy = false,
 
     return (
         <div className="relative min-w-0 flex-1">
-            <div className="flex h-10 items-center gap-2 rounded border border-gray-300 bg-white px-3 focus-within:border-gray-400">
+            <div className="flex h-10 items-center gap-2 border-2 border-stage-border bg-stage-surface px-3 text-stage-text shadow-[4px_4px_0_#0d0607] transition-colors focus-within:border-stage-gold">
                 <input
                     type="text"
                     role="combobox"
@@ -87,19 +87,19 @@ export function TitleSearch({ shows, excludeIds, disabled = false, busy = false,
                     onFocus={() => setOpen(true)}
                     onBlur={() => setOpen(false)}
                     onKeyDown={handleKeyDown}
-                    className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-500 disabled:cursor-not-allowed"
+                    className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-stage-muted disabled:cursor-not-allowed"
                 />
-                <Search size={16} className="shrink-0 text-gray-500" aria-hidden />
+                <Search size={16} className="shrink-0 text-stage-muted" aria-hidden />
             </div>
 
             {showList && (
                 <ul
                     id={listId}
                     role="listbox"
-                    className="absolute top-full right-0 left-0 z-10 mt-1 rounded-md border border-gray-200 bg-white p-1 shadow-[0_4px_12px_rgba(17,24,39,0.05)]"
+                    className="absolute top-full right-0 left-0 z-10 mt-2 border-2 border-stage-border bg-stage-surface p-1 text-stage-text shadow-[4px_4px_0_#0d0607]"
                 >
                     {matches.length === 0 ? (
-                        <li className="px-2 py-4 text-center text-xs text-gray-500">No shows match &ldquo;{query.trim()}&rdquo;</li>
+                        <li className="px-2 py-4 text-center text-xs text-stage-muted">No shows match &ldquo;{query.trim()}&rdquo;</li>
                     ) : (
                         matches.map((show, i) => (
                             <ShowSuggestion

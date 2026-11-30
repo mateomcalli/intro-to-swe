@@ -41,7 +41,7 @@ export function Game() {
     return (
         // respect the OS "reduce motion" setting for every animation in the game
         <MotionConfig reducedMotion="user">
-            <div className="mx-auto flex w-full max-w-[1100px] flex-col items-center gap-14 px-4 py-16">
+            <div className="flex w-full flex-col items-center gap-5 px-4 py-4">
                 <div className="flex w-full max-w-[473px] flex-col gap-2">
                     <div className="flex items-center gap-2">
                         <TitleSearch
@@ -56,16 +56,16 @@ export function Game() {
                             type="button"
                             disabled
                             title="Hints are coming soon"
-                            className="h-10 w-[88px] shrink-0 rounded border border-gray-200 bg-white text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60"
+                            className="h-10 w-[88px] shrink-0 border-2 border-stage-border bg-stage-surface text-sm font-semibold uppercase tracking-[0.15em] text-stage-text shadow-[4px_4px_0_#0d0607] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             Hint
                         </button>
                     </div>
-                    {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
+                    {error && <p className="text-sm text-[#ff9a8a]" role="alert">{error}</p>}
                 </div>
 
                 {won && (
-                    <p className="text-center text-lg font-semibold" role="status">
+                    <p className="text-center text-lg font-semibold text-[#ffc20e]" role="status">
                         You got it in {guesses.length} {guesses.length === 1 ? "guess" : "guesses"}!
                     </p>
                 )}

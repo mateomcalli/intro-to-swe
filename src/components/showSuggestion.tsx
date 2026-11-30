@@ -21,7 +21,7 @@ function HighlightedTitle({ title, query }: { title: string; query: string }) {
     return (
         <>
             {title.slice(0, start)}
-            <span className="font-semibold">{title.slice(start, end)}</span>
+            <span className="font-semibold text-stage-gold">{title.slice(start, end)}</span>
             {title.slice(end)}
         </>
     );
@@ -39,13 +39,13 @@ export function ShowSuggestion({ show, query, active, id, onSelect, onHover }: S
                 onSelect(show);
             }}
             onMouseEnter={onHover}
-            className={`flex h-16 cursor-pointer items-center gap-2.5 rounded px-2 ${active ? "bg-gray-100" : ""}`}
+            className={`flex h-16 cursor-pointer items-center gap-2.5 px-2 ${active ? "bg-stage-surface-hi" : ""}`}
         >
             <ShowPoster title={show.title} />
             <span className="min-w-0 flex-1 truncate text-xs">
                 <HighlightedTitle title={show.title} query={query} />
             </span>
-            <span className="shrink-0 text-xs text-gray-500">{show.releaseYear}</span>
+            <span className="shrink-0 text-xs text-stage-muted">{show.releaseYear}</span>
         </li>
     );
 }

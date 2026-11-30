@@ -8,8 +8,8 @@ type GameBoardProps = {
 export function GameBoard({ guesses }: GameBoardProps) {
     return (
         <div className="w-full overflow-x-auto">
-            <div className="mx-auto flex w-max flex-col gap-12">
-                <div className="flex h-8 items-center gap-1.5 text-xs font-medium text-gray-500">
+            <div className="mx-auto flex w-max flex-col gap-3 pb-2">
+                <div className="flex h-8 items-center gap-1.5 text-xs font-medium text-[#c9b3a0]">
                     <span className="shrink-0" style={{ width: TITLE_COLUMN_WIDTH }}>
                         Your guesses
                     </span>
@@ -21,7 +21,7 @@ export function GameBoard({ guesses }: GameBoardProps) {
                 </div>
 
                 {guesses.length === 0 ? (
-                    <p className="py-10 text-center text-sm text-gray-500">
+                    <p className="py-10 text-center text-sm text-[#c9b3a0]">
                         Search for a show above to make your first guess.
                     </p>
                 ) : (
