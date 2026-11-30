@@ -38,7 +38,7 @@ const LoginPage = () => {
     };
 
   return (
-    <div className="p-8 m-auto border-1 border-gray-800 flex w-96 flex-col rounded-lg bg-[#1b2029] shadow-lg">
+    <div className="p-8 m-auto border-1 border-gray-200 flex w-96 flex-col rounded-lg bg-white shadow-sm">
       <h1 className="mb-6 text-center text-lg">Login</h1>
 
       <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -48,7 +48,7 @@ const LoginPage = () => {
           placeholder="Username"
           required
           autoComplete="username"
-          className="rounded-lg border-1 border-gray-800 bg-white/5 px-3 py-2 outline-none focus:border-gray-600"
+          className="rounded-lg border-1 border-gray-200 bg-white px-3 py-2 outline-none focus:border-gray-400"
         />
         <input
           name="password"
@@ -56,7 +56,7 @@ const LoginPage = () => {
           placeholder="Password"
           required
           autoComplete="new-password"
-          className="rounded-lg border-1 border-gray-800 bg-white/5 px-3 py-2 outline-none focus:border-gray-600"
+          className="rounded-lg border-1 border-gray-200 bg-white px-3 py-2 outline-none focus:border-gray-400"
         />
         <Button type="submit" disabled={submitting} className="px-3 py-2">
           {submitting ? "Submitting..." : "Submit"}

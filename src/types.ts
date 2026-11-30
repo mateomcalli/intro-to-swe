@@ -18,3 +18,10 @@ export type GuessResult = {
     correct: boolean
     hints: Record<"genres" | "releaseYear" | "network" | "seasons" | "imdbRating" | "avgRuntimeMinutes" | "contentRating", Hint>
 }
+
+// Client-facing data returned by /api/shows and /api/guess 
+export type ShowOption = Pick<Show, "id" | "title" | "releaseYear">
+
+export type PublicGuessResult = Omit<GuessResult, "show"> & {
+    show: Omit<Show, "day">
+}
