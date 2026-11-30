@@ -31,7 +31,7 @@ export function createRaster(width = STAGE_WIDTH, height = STAGE_HEIGHT): Raster
 }
 
 function hex(value: string): RGB {
-    const n = parseInt(value.slice(1), 16);
+    const n = Number.parseInt(value.slice(1), 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 

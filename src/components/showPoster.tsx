@@ -23,7 +23,11 @@ export function ShowPoster({ title, width = 40 }: ShowPosterProps) {
         let cancelled = false;
         getShowCover(title).then((src) => {
             if (!cancelled) setCover({ title, src });
-        });
+   getShowCover(title).then((src) => {
+      if (!cancelled) setCover({ title, src });
+   }).catch(() => {
+      if (!cancelled) setCover({ title, src: null });
+   });
         return () => {
             cancelled = true;
         };
