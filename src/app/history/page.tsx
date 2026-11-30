@@ -82,12 +82,12 @@ export default function HistoryPage() {
 
   return (
     <div className="px-4 py-8">
-      <div className="mx-auto max-w-2xl rounded-lg border border-gray-800 bg-[#1b2029] p-6 text-white shadow-lg">
+      <div className="mx-auto max-w-2xl rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
         <h1 className="text-center text-xl font-bold uppercase tracking-wide">
           Statistics
         </h1>
 
-        <p className="mt-2 text-center text-xs text-gray-400">
+        <p className="mt-2 text-center text-xs text-gray-500">
           Stats used sample data, will be replaced with user data later
         </p>
 
@@ -104,7 +104,7 @@ export default function HistoryPage() {
           ))}
         </div>
 
-        <div className="mb-4 border-t border-gray-700 pt-6">
+        <div className="mb-4 border-t border-gray-300 pt-6">
           <h2 className="mb-4 text-lg font-semibold">Game History</h2>
 
           <label htmlFor="history-filter" className="mr-2 text-sm">
@@ -115,7 +115,7 @@ export default function HistoryPage() {
             id="history-filter"
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
-            className="rounded border border-gray-600 bg-[#1b2029] p-2 text-sm"
+            className="rounded border border-gray-300 bg-white p-2 text-sm"
           >
             <option value="All">All games</option>
             <option value="Won">Wins</option>
@@ -140,7 +140,7 @@ export default function HistoryPage() {
               <caption className="sr-only">Sample game results</caption>
 
               <thead>
-                <tr className="border-b border-gray-600 text-gray-400">
+                <tr className="border-b border-gray-300 text-gray-500">
                   <th scope="col" className="p-3">Date</th>
                   <th scope="col" className="p-3">Result</th>
                   <th scope="col" className="p-3">Guesses</th>
@@ -149,7 +149,7 @@ export default function HistoryPage() {
 
               <tbody>
                 {filteredGames.map((game) => (
-                  <tr key={game.id} className="border-b border-gray-800">
+                  <tr key={game.id} className="border-b border-gray-200">
                     <td className="whitespace-nowrap p-3">{game.date}</td>
                     <td className="p-3">
                       <span

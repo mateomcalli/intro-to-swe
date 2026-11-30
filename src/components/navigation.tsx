@@ -4,7 +4,7 @@ import Link from "next/link";
 function Navigation() {
   return (
     <nav>
-      <ul className="flex gap-6 p-4 border-b">
+      <ul className="flex gap-6 p-4 border-b border-gray-200">
         <li>
           <Link href="/">Home</Link>
         </li>
