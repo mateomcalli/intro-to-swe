@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { getSession } from "@/lib/auth";
 
-export default function AccountPage() {
-    // Temporary: your teammate will get this from the login session.
-    const username: string | null = null;
+export default async function AccountPage() {
+    const session = await getSession();
+    const username =session?.username ?? null;
     const isLoggedIn = username !== null;
 
     return (
