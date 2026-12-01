@@ -7,6 +7,7 @@ import { Button } from "@/components/button";
 
 const LoginPage = () => {
     const router = useRouter();
+    const [isLogin, setIsLogin] = useState(true);
     const [status, setStatus] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const formRef = useRef<HTMLFormElement | null>(null);
@@ -20,26 +21,67 @@ const LoginPage = () => {
         setStatus(null);
 
         try {
-            const user = await axios.post("/api/login", {
-                username: formData.get("username"),
-                password: formData.get("password"),
+          if(isLogin) { 
+            await axios.post("/api/login", {
+                  username: formData.get("username"),
+                  password: formData.get("password"),
+              });
+              setStatus("Logged in successfully!");
+              formRef.current?.reset()
+              setTimeout(() => router.push("/"), 500)
+          }else{
+            await axios.post("/api/users", {
+                  username: formData.get("username"),
+                  password: formData.get("password"),
             });
-            console.log(user)
-            setStatus("Logged in successfully!");
-            formRef.current?.reset()
-            setTimeout(() => router.push("/"), 500)
+            formRef.current?.reset();
+            setIsLogin(true);
+            setStatus("Account created successfully! Please log in.");
+          }
         }
 
         catch (err) {
-            setStatus(axios.isAxiosError(err) ? err.message : "Something went wrong");
-            formRef.current?.reset()
-            setSubmitting(false)
+            if(axios.isAxiosError(err)) {
+              setStatus(err.response?.data?.error || err.message);
+            } else{
+              setStatus("Something went wrong");
+            }
+            formRef.current?.reset();
+        } finally {
+            setSubmitting(false);
         }
     };
 
+    let heading;
+    let buttonText;
+    let passwordAutoComplete;
+    if (isLogin) {
+        heading = "Login";
+        buttonText = "Login";
+        passwordAutoComplete = "current-password";
+    } else {
+        heading = "Sign up";
+        buttonText = "Create account";
+        passwordAutoComplete = "new-password";
+    }
+
   return (
-    <div className="p-8 m-auto border-1 border-gray-200 flex w-96 flex-col rounded-lg bg-white shadow-sm">
-      <h1 className="mb-6 text-center text-lg">Login</h1>
+    <div className="p-8 mx-auto mt-16 border border-stage-border flex w-full max-w-md flex-col rounded-xl bg-stage-surface text-stage-text shadow-lg">
+      <div className="mb-4 flex gap-2">
+        <Button type="button" disabled={submitting} 
+            className="flex-1 px-3 py-2"
+            onClick={() => {setIsLogin(true); setStatus(null)}}>
+          Login
+        </Button>
+        <Button type="button" disabled={submitting} 
+            className="flex-1 px-3 py-2"
+            onClick={() => {setIsLogin(false); setStatus(null)}}>
+          Sign Up
+        </Button>
+      </div>
+      <h1 className="mb-6 text-center text-lg">
+        {heading}
+      </h1>
 
       <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-4">
         <input
@@ -48,18 +90,19 @@ const LoginPage = () => {
           placeholder="Username"
           required
           autoComplete="username"
-          className="rounded-lg border-1 border-gray-200 bg-white px-3 py-2 outline-none focus:border-gray-400"
+          className="rounded-lg border border-stage-border bg-stage-surface-hi px-3 py-2 text-stage-text placeholder:text-stage-muted outline-none focus:border-stage-gold"
         />
         <input
           name="password"
           type="password"
           placeholder="Password"
           required
-          autoComplete="new-password"
-          className="rounded-lg border-1 border-gray-200 bg-white px-3 py-2 outline-none focus:border-gray-400"
+          autoComplete={passwordAutoComplete}
+          className="rounded-lg border border-stage-border bg-stage-surface-hi px-3 py-2 text-stage-text placeholder:text-stage-muted outline-none focus:border-stage-gold"
         />
-        <Button type="submit" disabled={submitting} className="px-3 py-2">
-          {submitting ? "Submitting..." : "Submit"}
+        <Button type="submit" disabled={submitting} 
+          className="px-3 py-2">
+          {submitting ? "Submitting..." : buttonText}
         </Button>
       </form>
 
