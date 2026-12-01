@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 type GameResultsProps = {
     gameOver: boolean;
+    alreadyPlayed?: boolean;
     won: boolean;
     guesses: number;
     maxGuesses: number;
@@ -14,6 +15,7 @@ type GameResultsProps = {
 
 export default function GameResults({
     gameOver,
+    alreadyPlayed,
     won,
     guesses,
     maxGuesses,
@@ -65,15 +67,16 @@ export default function GameResults({
                     id="game-results-title"
                     className="text-center text-lg font-semibold text-[#ffc20e]"
                 >
-                    {won ? "Nice job!" : "Out of guesses!"}
+                    {alreadyPlayed ? "Already Played! Come Back Tomorrow!" : won ? "Nice job!" : "Out of guesses!"}
                 </h2>
 
                 <p className="mt-2 text-center">
-                    {won
-                        ? `You solved it in ${guesses} ${
-                              guesses === 1 ? "guess" : "guesses"
-                          }!`
-                        : "Try again tomorrow!"}
+                    {alreadyPlayed ? "You've already played today's puzzle! Come Back Tomorrow!" : 
+                        won
+                            ? `You solved it in ${guesses} ${
+                                guesses === 1 ? "guess" : "guesses"
+                            }!`
+                            : "Try again tomorrow!"}
                 </p>
 
                 {gameOver && (

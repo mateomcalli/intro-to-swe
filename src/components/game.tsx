@@ -17,6 +17,16 @@ type GameProps = {
     history: ReactNode;
 };
 
+type SavedGame = {
+    puzzleDate: string;
+    win: boolean;
+    guesses: number;
+    guessIds?: string[];
+    multipleChoiceIds?: string[];
+    restoredGuesses?: PublicGuessResult[];
+    restoredOptions?: ShowOption[];
+}
+
 export function Game({ isLoggedIn, history }: GameProps) {
     const [shows, setShows] = useState<ShowOption[]>([]);
     const [guesses, setGuesses] = useState<PublicGuessResult[]>([]);
@@ -30,6 +40,10 @@ export function Game({ isLoggedIn, history }: GameProps) {
     const [saveMessage, setSaveMessage] = useState("");
     const [saveAttempt, setSaveAttempt] = useState(0);
     const [saveFailed, setSaveFailed] = useState(false);
+    const [savedGame, setSavedGame] = useState<SavedGame | null>(null);
+    const [restoredGuesses, setRestoredGuesses] = useState<PublicGuessResult[]>([]);
+    const [checkingHistory, setCheckingHistory] = useState(isLoggedIn);
+    const [historyError, setHistoryError] = useState(false);
 
     useEffect(() => {
         axios
@@ -37,6 +51,43 @@ export function Game({ isLoggedIn, history }: GameProps) {
             .then((res) => setShows(res.data.shows))
             .catch(() => setError("Couldn't load the show list. Try refreshing."));
     }, []);
+
+    useEffect(() => {
+        if (!isLoggedIn) {
+            setSavedGame(null);
+            setRestoredGuesses([]);
+            setMultipleChoiceOptions([]);
+            setCheckingHistory(false);
+            setHistoryError(false); 
+            return;
+        }
+        let ignore = false;
+        setCheckingHistory(true);
+        setHistoryError(false);
+        axios
+            .get<{ games: SavedGame[] }>("/api/game-results")
+            .then((res) => {
+                if (!ignore) {
+                    const completedGame = res.data.games.find((game) => game.puzzleDate === puzzleDate);
+                    setSavedGame(completedGame ?? null);
+                    setRestoredGuesses(completedGame?.restoredGuesses ?? []);
+                    setMultipleChoiceOptions(completedGame?.restoredOptions ?? []);
+                }
+            })
+            .catch(() => {
+                if (!ignore) {
+                    setHistoryError(true);
+                }
+            })
+            .finally(() => {
+                if (!ignore) {
+                    setCheckingHistory(false);
+                }
+            });
+            return () => {
+                ignore = true;
+            }
+    }, [isLoggedIn, puzzleDate]);
 
     const guessedIds = useMemo(() => new Set(guesses.map((g) => g.show.id)), [guesses]);
     const won = guesses.some((g) => g.correct);
@@ -56,7 +107,7 @@ export function Game({ isLoggedIn, history }: GameProps) {
 
 
     const submitGuess = async (show: ShowOption) => {
-        if (submitting || gameOver || guessedIds.has(show.id)) return;
+        if (submitting || gameOver || guessedIds.has(show.id) || savedGame || checkingHistory || historyError) return;
         setSubmitting(true);
         setError(null);
         try {
@@ -85,6 +136,7 @@ export function Game({ isLoggedIn, history }: GameProps) {
                 const response = await axios.post("/api/game-results", {
                 puzzleDate,
                 guessIds: guesses.map((guess) => guess.show.id),
+                multipleChoiceIds: multipleChoiceOptions.map((show) => show.id),
                 });
 
                 window.dispatchEvent(new Event("pilot:history-updated"));
@@ -113,14 +165,19 @@ export function Game({ isLoggedIn, history }: GameProps) {
         return () => {
         ignore = true;
     };
-    }, [gameOver, isLoggedIn, guesses, puzzleDate, saveAttempt]);
+    }, [gameOver, isLoggedIn, guesses, puzzleDate, saveAttempt, multipleChoiceOptions]);
 
     return (
         // respect the OS "reduce motion" setting for every animation in the game
         <MotionConfig reducedMotion="user">
             <div className="flex w-full flex-col items-center gap-5 px-4 py-4">
                 <div className="flex w-full max-w-[473px] flex-col gap-2">
-                    {!finalRound && (
+                    {historyError && (
+                        <p className="text-sm text-[#ff9a8a]" role="alert">
+                            Couldn't check today's game status. Try refreshing.
+                        </p>
+                    )}
+                    {!finalRound && !gameOver && !savedGame && !checkingHistory && !historyError && (
                         <div className="flex items-center gap-2">
                             <TitleSearch
                                 shows={shows}
@@ -140,10 +197,11 @@ export function Game({ isLoggedIn, history }: GameProps) {
                             </button>
                         </div>
                     )}
-                    {finalRound && multipleChoiceOptions.length > 0 && (
+                    {(finalRound || savedGame !== null || (gameOver && guesses.length === MAX_GUESSES + 1)) && multipleChoiceOptions.length > 0 && (
                         <MultipleChoice
                             options={multipleChoiceOptions}
-                            disabled={submitting}
+                            selectedId={savedGame ? restoredGuesses[MAX_GUESSES]?.show.id ?? "" : guesses[MAX_GUESSES]?.show.id ?? ""}
+                            disabled={submitting || savedGame !== null || gameOver}
                             onSelect={submitGuess}
                         />
                     )}
@@ -168,14 +226,14 @@ export function Game({ isLoggedIn, history }: GameProps) {
                     </p>
                 )}
 
-                {!gameOver && !finalRound && (
+                {!gameOver && !finalRound && !savedGame && !checkingHistory && !historyError &&(
                     <p className="text-center text-lg font-semibold text-[#ffc20e]" role="status">
                         Guesses left: {remainingGuesses}
                     </p>
                 )}
                 
 
-                <GameBoard guesses={guesses} />
+                <GameBoard guesses={savedGame ? restoredGuesses : guesses} />
 
                 {gameOver && isLoggedIn && (
                     <div className="text-center text-sm text-stage-muted">
@@ -194,9 +252,10 @@ export function Game({ isLoggedIn, history }: GameProps) {
                 )}
 
                 <GameResults
-                    gameOver={gameOver}
-                    won={won}
-                    guesses={guesses.length}
+                    gameOver={gameOver || savedGame !== null}
+                    alreadyPlayed={savedGame !== null}
+                    won={savedGame?.win ?? won}
+                    guesses={savedGame?.guesses ?? guesses.length}
                     maxGuesses = {MAX_GUESSES + 1}
                     isLoggedIn = {isLoggedIn}
                 >

@@ -2,10 +2,8 @@ import { NextResponse } from "next/server";
 import { PutCommand, paginateQuery } from "@aws-sdk/lib-dynamodb";
 import { getSession } from "@/lib/auth";
 import { db } from "@/server/db/client";
-import {
-  getAllShows,
-  getTargetShow,
-} from "@/server/shows/getShows";
+import {getAllShows, getTargetShow,} from "@/server/shows/getShows";
+import { compare } from "@/server/game/guess";
 
 const MAX_GUESSES = 9;
 
@@ -29,7 +27,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { guessIds, puzzleDate } = body;
+    const { guessIds, puzzleDate, multipleChoiceIds } = body;
 
     if (
       !Array.isArray(guessIds) ||
@@ -41,6 +39,24 @@ export async function POST(request: Request) {
     ) {
       return NextResponse.json(
         { error: "Invalid guesses." },
+        { status: 400 }
+      );
+    }
+    if (
+      !Array.isArray(multipleChoiceIds) ||
+      ![0, 4].includes(multipleChoiceIds.length) ||
+      !multipleChoiceIds.every(
+        (id: unknown) => typeof id === "string" && id.length > 0
+      )
+    ) {
+      return NextResponse.json(
+        { error: "Invalid multiple choice options." },
+        { status: 400 }
+      );
+    }
+    if(new Set(multipleChoiceIds).size !== multipleChoiceIds.length) {
+      return NextResponse.json(
+        { error: "Duplicate multiple choice options are not allowed." },
         { status: 400 }
       );
     }
@@ -72,6 +88,14 @@ export async function POST(request: Request) {
         );
       }
     }
+    for (const id of multipleChoiceIds) {
+      if (!shows.some((show) => show.id === id)) {
+        return NextResponse.json(
+          { error: "A multiple choice option was not recognized." },
+          { status: 400 }
+        );
+      }
+    }
 
     const target = getTargetShow(now);
     const winningIndex = guessIds.indexOf(target.id);
@@ -91,11 +115,27 @@ export async function POST(request: Request) {
       );
     }
 
+    if((guessIds.length === MAX_GUESSES && multipleChoiceIds.length !== 4) || guessIds.length < MAX_GUESSES && multipleChoiceIds.length !== 0) {
+      return NextResponse.json(
+        { error: "Invalid multiple choice options." },
+        { status: 400 }
+      );
+    }
+    if(guessIds.length === MAX_GUESSES && !multipleChoiceIds.includes(guessIds[guessIds.length - 1])) {
+      return NextResponse.json(
+        { error: "The last guess must be one of the multiple choice options." },
+        { status: 400 }
+      );
+    }
+
+
     const result = {
       userId: session.userId,
       puzzleDate: today,
       win: won,
       guesses: guessIds.length,
+      guessIds: guessIds,
+      multipleChoiceIds: multipleChoiceIds,
       completedAt: now.toISOString(),
     };
 
@@ -163,6 +203,36 @@ export async function GET() {
 
     for await (const page of pages) {
         games.push(...(page.Items ?? []));
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    const completedGame = games.find((game) => game.puzzleDate === today);
+    if(completedGame && Array.isArray(completedGame.guessIds)) {
+      const shows = getAllShows();
+      const target = getTargetShow();
+      const restoredGuesses = [];
+      for (const guessId of completedGame.guessIds) {
+        const guessedShow = shows.find((show) => show.id === guessId);
+        if (guessedShow) {
+          const result = compare(guessedShow, target);
+          const { day : _day, ...show} = result.show;
+          restoredGuesses.push({ ...result, show });
+        }
+      }
+      completedGame.restoredGuesses = restoredGuesses;
+      if(Array.isArray(completedGame.multipleChoiceIds)) {
+        const restoredOptions = [];
+        for (const optionId of completedGame.multipleChoiceIds) {
+          const optionShow = shows.find((show) => show.id === optionId);
+          if (optionShow) {
+            restoredOptions.push({
+              id: optionShow.id,
+              title: optionShow.title,
+              releaseYear: optionShow.releaseYear,
+            });
+          }      
+        }
+        completedGame.restoredOptions = restoredOptions;
+      }
     }
 
     return NextResponse.json(
