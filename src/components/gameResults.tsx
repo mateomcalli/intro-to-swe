@@ -1,18 +1,24 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import HistoryPage from "@/app/history/page";
+import type { ReactNode } from "react";
 
 type GameResultsProps = {
     gameOver: boolean;
     won: boolean;
     guesses: number;
+    maxGuesses: number;
+    isLoggedIn: boolean;
+    children?: ReactNode;
 };
 
 export default function GameResults({
     gameOver,
     won,
     guesses,
+    maxGuesses,
+    isLoggedIn, 
+    children,
 }: GameResultsProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -71,8 +77,22 @@ export default function GameResults({
                 </p>
 
                 {gameOver && (
-                    <div className="text-gray-900">
-                        <HistoryPage />
+                    <div>
+                        <p className="my-4 text-center text-lg font-semibold">
+                            Guesses used: {guesses} / {maxGuesses}
+                        </p>
+
+                    {gameOver && (
+                        isLoggedIn ? (
+                            <div className="border-t border-stage-border pt-4 text-gray-900">
+                                {children}
+                            </div>
+                        ) : (
+                            <p className="text-center text-sm text-stage-muted">
+                                Log in to view your game history.
+                            </p>
+                        )
+                    )}
                     </div>
                 )}
             </dialog>

@@ -10,6 +10,7 @@ import { paintStage, stageCanvasClass, useStage } from "./stageProvider";
 import { PixelLogo } from "./pixelLogo";
 import { Game } from "./game";
 import { HOME_EVENT } from "./navigation";
+import type { ReactNode } from "react";
 
 // Areas of the stage (in stage pixel coordinates) that page content is placed in.
 // Title: logo + button, centered in the open stage between the bottom of the
@@ -26,7 +27,15 @@ type Phase = "title" | "changing" | "game";
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function HomeStage() {
+type HomeStageProps = {
+    isLoggedIn: boolean;
+    history: ReactNode;
+};
+
+export function HomeStage({
+    isLoggedIn,
+    history,
+}: HomeStageProps) {
     const { layout, setCurtains, moveCurtains, setCurtainsInFront } = useStage();
     const [phase, setPhase] = useState<Phase>("title");
     const [spotlight, animateSpotlight] = useAnimate<HTMLCanvasElement>();
@@ -140,7 +149,7 @@ export function HomeStage() {
                     style={game}
                     aria-label="Game"
                 >
-                    <Game />
+                    <Game isLoggedIn={isLoggedIn} history={history} />
                 </section>
             )}
 
