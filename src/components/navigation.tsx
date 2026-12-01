@@ -32,7 +32,7 @@ function Navigation() {
           <Link href="/account">Account</Link>
         </li>
         <li>
-          <Link href="/signup">Sign Up</Link>
+          <Link href="/login">Login / Sign Up</Link>
         </li>
       </ul>
     </nav>
