@@ -6,6 +6,7 @@ import { MotionConfig } from "motion/react";
 import type { PublicGuessResult, ShowOption } from "@/types";
 import { GameBoard } from "./gameBoard";
 import { TitleSearch } from "./titleSearch";
+import GameResults from "./gameResults";
 
 const MAX_GUESSES = 8;
 
@@ -86,6 +87,13 @@ export function Game() {
                 )}
 
                 <GameBoard guesses={guesses} />
+
+                <GameResults
+                    gameOver={gameOver}
+                    won={won}
+                    guesses={guesses.length}
+                />
+                
             </div>
         </MotionConfig>
     );
