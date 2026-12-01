@@ -1,24 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
 import Link from "next/link";
 
 type GameRecord = {
-  id: number;
+  id: string;
   date: string;
   result: "Won" | "Lost";
   guesses: number;
 };
 
-// Dates use YYYY-MM-DD so they can be sorted and compared.
-const games: GameRecord[] = [
-  { id: 1, date: "2026-10-26", result: "Won", guesses: 3 },
-  { id: 2, date: "2026-10-25", result: "Won", guesses: 4 },
-  { id: 3, date: "2026-10-24", result: "Lost", guesses: 6 },
-  { id: 4, date: "2026-10-23", result: "Won", guesses: 2 },
-  { id: 5, date: "2026-10-22", result: "Won", guesses: 3 },
-  { id: 6, date: "2026-10-21", result: "Won", guesses: 4 },
-];
+type SavedGame = {
+  userId: string;
+  puzzleDate: string;
+  guesses: number;
+  win: boolean;
+}
+
+
 
 const dayInMilliseconds = 24 * 60 * 60 * 1000;
 
@@ -26,10 +26,74 @@ function getDay(date: string) {
   return Date.parse(`${date}T00:00:00Z`) / dayInMilliseconds;
 }
 
-const today = getDay("2026-10-26");
-
 export default function HistoryPage() {
   const [filter, setFilter] = useState("All");
+  const [games, setGames] = useState<GameRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const today = getDay(new Date().toISOString().slice(0, 10));
+
+  useEffect(() => {
+    let controller: AbortController | undefined;
+
+    async function loadHistory() {
+      controller?.abort();
+
+      const requestController = new AbortController();
+      controller = requestController;
+
+      setLoading(true);
+      setError(null);
+
+      try {
+        const response = await axios.get<{ games: SavedGame[] }>(
+          "/api/game-results",
+          { signal: requestController.signal }
+        );
+
+        const records: GameRecord[] = [];
+
+        for (const game of response.data.games) {
+          records.push({
+            id: game.puzzleDate,
+            date: game.puzzleDate,
+            result: game.win ? "Won" : "Lost",
+            guesses: game.guesses,
+          });
+        }
+
+        if (!requestController.signal.aborted) {
+          setGames(records);
+        }
+      } catch (err) {
+        if (!requestController.signal.aborted) {
+          setError(
+            axios.isAxiosError(err) && err.response?.status === 401
+              ? "Please log in to view your history."
+              : "Could not load your history. Try refreshing."
+          );
+        }
+      } finally {
+        if (!requestController.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadHistory();
+
+    function refreshHistory() {
+      void loadHistory();
+    }
+
+    window.addEventListener("pilot:history-updated", refreshHistory);
+
+    return () => {
+      controller?.abort();
+      window.removeEventListener("pilot:history-updated", refreshHistory);
+    };
+  }, []);
 
   const wins = games.filter((game) => game.result === "Won").length;
   const winPercentage =
@@ -80,31 +144,46 @@ export default function HistoryPage() {
     .sort((a, b) => getDay(b.date) - getDay(a.date))
     .filter((game) => filter === "All" || game.result === filter);
 
+  if (loading) {
+  return (
+    <p className="p-8 text-center" role="status">
+      Loading your history...
+    </p>
+  );
+}
+
+if (error) {
+  return (
+    <div className="p-8 text-center">
+      <p role="alert">{error}</p>
+      <Link href="/login" className="mt-3 inline-block underline">
+        Go to login
+      </Link>
+    </div>
+  );
+}
+
   return (
     <div className="px-4 py-8">
-      <div className="mx-auto max-w-2xl rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="mx-auto max-w-2xl rounded-xl border border-stage-border bg-stage-surface p-6 text-stage-text shadow-lg">
         <h1 className="text-center text-xl font-bold uppercase tracking-wide">
           Statistics
         </h1>
 
-        <p className="mt-2 text-center text-xs text-gray-500">
-          Stats used sample data, will be replaced with user data later
-        </p>
-
         <div className="mx-auto my-8 grid max-w-sm grid-cols-4 gap-2">
           {statistics.map((stat) => (
             <div key={stat.label} className="text-center">
-              <p className="text-4xl font-medium sm:text-5xl">
+              <p className="text-4xl font-medium text-stage-gold sm:text-5xl">
                 {stat.value}
               </p>
-              <p className="mx-auto mt-2 max-w-16 text-xs leading-tight">
+              <p className="mx-auto mt-2 max-w-16 text-xs leading-tight text-stage-muted">
                 {stat.label}
               </p>
             </div>
           ))}
         </div>
 
-        <div className="mb-4 border-t border-gray-300 pt-6">
+        <div className="mb-4 border-t border-stage-border pt-6">
           <h2 className="mb-4 text-lg font-semibold">Game History</h2>
 
           <label htmlFor="history-filter" className="mr-2 text-sm">
@@ -115,7 +194,7 @@ export default function HistoryPage() {
             id="history-filter"
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
-            className="rounded border border-gray-300 bg-white p-2 text-sm"
+            className="rounded-lg border border-stage-border bg-stage-surface-hi p-2 text-sm text-stage-text outline-none focus:border-stage-gold"
           >
             <option value="All">All games</option>
             <option value="Won">Wins</option>
@@ -140,7 +219,7 @@ export default function HistoryPage() {
               <caption className="sr-only">Sample game results</caption>
 
               <thead>
-                <tr className="border-b border-gray-300 text-gray-500">
+                <tr className="border-b border-stage-border text-stage-muted">
                   <th scope="col" className="p-3">Date</th>
                   <th scope="col" className="p-3">Result</th>
                   <th scope="col" className="p-3">Guesses</th>
@@ -149,7 +228,7 @@ export default function HistoryPage() {
 
               <tbody>
                 {filteredGames.map((game) => (
-                  <tr key={game.id} className="border-b border-gray-200">
+                  <tr key={game.id} className="border-b border-stage-border">
                     <td className="whitespace-nowrap p-3">{game.date}</td>
                     <td className="p-3">
                       <span

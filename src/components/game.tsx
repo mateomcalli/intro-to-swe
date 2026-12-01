@@ -23,6 +23,13 @@ export function Game({ isLoggedIn, history }: GameProps) {
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [multipleChoiceOptions, setMultipleChoiceOptions] = useState<ShowOption[]>([]);
+    const [puzzleDate] = useState(() =>
+        new Date().toISOString().slice(0, 10)
+    );
+
+    const [saveMessage, setSaveMessage] = useState("");
+    const [saveAttempt, setSaveAttempt] = useState(0);
+    const [saveFailed, setSaveFailed] = useState(false);
 
     useEffect(() => {
         axios
@@ -62,6 +69,51 @@ export function Game({ isLoggedIn, history }: GameProps) {
             setSubmitting(false);
         }
     };
+
+    useEffect(() => {
+        if (!gameOver || !isLoggedIn) {
+            return;
+        }
+
+        let ignore = false;
+
+        async function saveResult() {
+            setSaveMessage("Saving your result...");
+            setSaveFailed(false);
+
+            try {
+                const response = await axios.post("/api/game-results", {
+                puzzleDate,
+                guessIds: guesses.map((guess) => guess.show.id),
+                });
+
+                window.dispatchEvent(new Event("pilot:history-updated"));
+
+                if (!ignore) {
+                    setSaveMessage(
+                        response.data.alreadySaved
+                        ? "Today’s result was already saved."
+                        : "Your result was saved!"
+                    );
+                }
+            } catch (error) {
+                if (!ignore) {
+                    const message = axios.isAxiosError(error)
+                    ? error.response?.data?.error
+                    : null;
+
+                    setSaveMessage(message || "Could not save your result.");
+                    setSaveFailed(true);
+                }
+            }
+        }
+
+        void saveResult();
+
+        return () => {
+        ignore = true;
+    };
+    }, [gameOver, isLoggedIn, guesses, puzzleDate, saveAttempt]);
 
     return (
         // respect the OS "reduce motion" setting for every animation in the game
@@ -124,6 +176,22 @@ export function Game({ isLoggedIn, history }: GameProps) {
                 
 
                 <GameBoard guesses={guesses} />
+
+                {gameOver && isLoggedIn && (
+                    <div className="text-center text-sm text-stage-muted">
+                        <p role="status">{saveMessage}</p>
+
+                        {saveFailed && (
+                            <button
+                                type="button"
+                                onClick={() => setSaveAttempt((attempt) => attempt + 1)}
+                                className="mt-2 underline"
+                            >
+                            Retry saving
+                            </button>
+                        )}
+                    </div>
+                )}
 
                 <GameResults
                     gameOver={gameOver}
