@@ -154,11 +154,16 @@ export default function HistoryPage() {
 
 if (error) {
   return (
-    <div className="p-8 text-center">
+    <div className="px-4 py-8">
+      <div className="mx-auto max-w-md rounded-xl border border-stage-border bg-stage-surface p-8 text-center text-stage-text shadow-lg">
       <p role="alert">{error}</p>
-      <Link href="/login" className="mt-3 inline-block underline">
+      <Link 
+        href="/login" 
+        className="mt-4 inline-block rounded-lg bg-stage-gold px-4 py-2 font-semibold text-stage-surface hover:opacity-90"
+      >
         Go to login
       </Link>
+      </div>
     </div>
   );
 }
