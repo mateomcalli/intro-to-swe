@@ -28,7 +28,7 @@ const LoginPage = () => {
               });
               setStatus("Logged in successfully!");
               formRef.current?.reset()
-              setTimeout(() => router.push("/"), 500)
+              setTimeout(() => {router.push("/"); router.refresh();}, 500)
           }else{
             await axios.post("/api/users", {
                   username: formData.get("username"),

@@ -1,14 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import axios from "axios";
 
 /** Fired when Home is clicked while already on the home page (e.g. mid-game). */
 export const HOME_EVENT = "pilot:home";
 
 //https://nextjs.org/docs/pages/building-your-application/routing/linking-and-navigating
-function Navigation() {
+function Navigation({isLoggedIn}: {isLoggedIn: boolean}) {
   const pathname = usePathname();
+  const router = useRouter();
+  const handleLogout = async () => {
+    try {
+      await axios.post("/api/logout");
+      router.push("/");
+      router.refresh();
+    } catch (err) {
+      console.error("Logout failed:", err);
+    } 
+  };
+  let authLink;
+  if(isLoggedIn) {
+    authLink = (<button type="button" onClick={handleLogout} className="cursor-pointer transition-colors hover:text-[#e8b77a]">
+      Logout
+    </button>);
+  }else{
+    authLink = <Link href="/login">Login / Sign Up</Link>;
+  }
 
   return (
     // height is fixed (h-nav) so the stage background can start right below it
@@ -32,7 +51,7 @@ function Navigation() {
           <Link href="/account">Account</Link>
         </li>
         <li>
-          <Link href="/login">Login / Sign Up</Link>
+          {authLink}
         </li>
       </ul>
     </nav>
