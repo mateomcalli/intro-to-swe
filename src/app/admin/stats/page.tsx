@@ -60,10 +60,11 @@ export default async function AdminStatsPage({
       {
         TableName: "pilot-games",
         FilterExpression: "#date = :date",
-        ProjectionExpression: "#win, #guesses",
+        ProjectionExpression: "#win, #won, #guesses",
         ExpressionAttributeNames: {
           "#date": "puzzleDate",
           "#win": "win",
+          "#won": "won",
           "#guesses": "guesses",
         },
         ExpressionAttributeValues: {
@@ -75,28 +76,33 @@ export default async function AdminStatsPage({
 
     for await (const page of pages) {
       for (const game of page.Items ?? []) {
-        if (
-          typeof game.win !== "boolean" ||
-          typeof game.guesses !== "number" ||
-          !Number.isInteger(game.guesses) ||
-          game.guesses < 1
-        ) {
-          throw new Error("InvalidGameRecord");
+        const didWin =
+            typeof game.win === "boolean" ? game.win : game.won;
+        const validResult =
+            typeof didWin === "boolean" &&
+            typeof game.guesses === "number" &&
+            Number.isInteger(game.guesses) &&
+            game.guesses >= 1;
+        if (!validResult) {
+            continue;
         }
+        
+        gamesPlayed+=1;
 
-        gamesPlayed += 1;
-
-        if (game.win) {
-          gamesWon += 1;
-          winningGuesses += game.guesses;
+        if (didWin) {
+            gamesWon+=1;
+            winningGuesses+=game.guesses;
         }
       }
     }
-  } catch (error) {
+  } 
+  catch (error) {
     console.error(
-      "Loading admin statistics failed:",
-      error instanceof Error ? error.name : "Unknown error"
-    );
+  "Loading admin statistics failed:",
+  error instanceof Error
+    ? `${error.name}: ${error.message}`
+    : "Unknown error"
+);
 
     return (
       <div className="p-8 text-center text-stage-text">
@@ -189,7 +195,7 @@ export default async function AdminStatsPage({
 
         {gamesPlayed === 0 && (
           <p className="mt-6 text-center text-stage-muted">
-            No saved games for this date.
+            No compatible completed results for this date.
           </p>
         )}
 
