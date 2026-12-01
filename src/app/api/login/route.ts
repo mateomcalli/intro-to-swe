@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
 import { UsernameInvalidError, PasswordInvalidError } from "@/server/users/loginUser"
 import loginUser from "@/server/users/loginUser"
+import { createSession } from "@/lib/auth"
 
 const POST = async (request: NextRequest) => {
     try {
         const { username, password } = await request.json()
         const responseData = await loginUser(username, password)
 
-        // TODO: after success we need to make a cookie with createSession
-        // in /lib and assign it to the browser here
+        await createSession(responseData.userId, responseData.username)
 
         return NextResponse.json({ responseData })
     } catch (e) {
