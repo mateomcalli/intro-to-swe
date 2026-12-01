@@ -20,6 +20,13 @@ export default async function AdminPage() {
                     Signed in as {admin.username}
                 </p>
 
+                <Link
+                    href="/admin/stats"
+                    className="text-stage-gold underline"
+                >
+                    View daily statistics
+                </Link>
+
                 <div className="mt-8 border-t border-stage-border pt-6">
                     <Link
                         href="/account"
