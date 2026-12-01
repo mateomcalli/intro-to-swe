@@ -7,6 +7,8 @@ import type { PublicGuessResult, ShowOption } from "@/types";
 import { GameBoard } from "./gameBoard";
 import { TitleSearch } from "./titleSearch";
 
+const MAX_GUESSES = 8;
+
 export function Game() {
     const [shows, setShows] = useState<ShowOption[]>([]);
     const [guesses, setGuesses] = useState<PublicGuessResult[]>([]);
@@ -22,9 +24,12 @@ export function Game() {
 
     const guessedIds = useMemo(() => new Set(guesses.map((g) => g.show.id)), [guesses]);
     const won = guesses.some((g) => g.correct);
+    const remainingGuesses = Math.max(0, MAX_GUESSES - guesses.length);
+    const lost = !won && remainingGuesses === 0;
+    const gameOver = won || lost;
 
     const submitGuess = async (show: ShowOption) => {
-        if (submitting) return;
+        if (submitting || gameOver) return;
         setSubmitting(true);
         setError(null);
         try {
@@ -47,7 +52,7 @@ export function Game() {
                         <TitleSearch
                             shows={shows}
                             excludeIds={guessedIds}
-                            disabled={won}
+                            disabled={gameOver}
                             busy={submitting}
                             onSelect={submitGuess}
                         />
@@ -67,6 +72,16 @@ export function Game() {
                 {won && (
                     <p className="text-center text-lg font-semibold text-[#ffc20e]" role="status">
                         You got it in {guesses.length} {guesses.length === 1 ? "guess" : "guesses"}!
+                    </p>
+                )}
+
+                <p className="text-center text-lg font-semibold text-[#ffc20e]" role="status">
+                    Guesses left: {remainingGuesses}
+                </p>
+
+                {lost && (
+                    <p className="text-center text-lg font-semibold text-[#ffc20e]" role="status">
+                        You ran out of guesses. Try again tomorrow!
                     </p>
                 )}
 
