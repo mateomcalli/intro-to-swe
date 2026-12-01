@@ -7,7 +7,7 @@ import {
   getTargetShow,
 } from "@/server/shows/getShows";
 
-const MAX_GUESSES = 8;
+const MAX_GUESSES = 9;
 
 export async function POST(request: Request) {
   try {

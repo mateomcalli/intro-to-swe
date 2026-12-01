@@ -197,7 +197,7 @@ export function Game({ isLoggedIn, history }: GameProps) {
                     gameOver={gameOver}
                     won={won}
                     guesses={guesses.length}
-                    maxGuesses = {MAX_GUESSES}
+                    maxGuesses = {MAX_GUESSES + 1}
                     isLoggedIn = {isLoggedIn}
                 >
                     {history}
