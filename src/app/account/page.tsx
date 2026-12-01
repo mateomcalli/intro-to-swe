@@ -1,10 +1,58 @@
+import Link from "next/link";
+
 export default function AccountPage() {
+    // Temporary: your teammate will get this from the login session.
+    const username: string | null = null;
+    const isLoggedIn = username !== null;
+
     return (
-        <div className="p-8 m-auto border-1 border-gray-200 flex w-96 flex-col rounded-lg bg-white shadow-sm">
-            <h1 className="mb-6 text-center text-lg">Account</h1>
-            <p className="text-center">
-                {/*account information*/}
-            </p>
+        <div className="px-4 py-12">
+            <section className="mx-auto w-full max-w-md rounded-xl border border-stage-border bg-stage-surface p-8 text-center text-stage-text shadow-lg">
+                <h1 className="text-2xl font-semibold">
+                    Account
+                </h1>
+
+                {isLoggedIn ? (
+                    <div className="mt-6">
+                        <p className="text-sm uppercase tracking-widest text-stage-muted">
+                            Playing as
+                        </p>
+
+                        <p className="mt-2 break-words text-xl font-semibold">
+                            {username}
+                        </p>
+                    </div>
+                ) : (
+                    <p className="mt-6 text-stage-muted">
+                        Log in to view your account and saved game history.
+                    </p>
+                )}
+
+                <div className="mt-8 flex flex-col gap-3 border-t border-stage-border pt-6">
+                    <Link
+                        href="/"
+                        className="rounded-full bg-stage-gold px-6 py-3 font-semibold text-stage-surface hover:opacity-90"
+                    >
+                        Play Today’s Puzzle
+                    </Link>
+
+                    {isLoggedIn ? (
+                        <Link
+                            href="/history"
+                            className="rounded-full border border-stage-text px-6 py-3 font-semibold hover:bg-stage-surface-hi"
+                        >
+                            Game History
+                        </Link>
+                    ) : (
+                        <Link
+                            href="/login"
+                            className="rounded-full border border-stage-text px-6 py-3 font-semibold hover:bg-stage-surface-hi"
+                        >
+                            Log In / Sign Up
+                        </Link>
+                    )}
+                </div>
+            </section>
         </div>
     );
 }
