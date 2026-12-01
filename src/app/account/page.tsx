@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
+import { getAdminSession } from "@/lib/admin";
 
 export default async function AccountPage() {
     const session = await getSession();
-    const username =session?.username ?? null;
-    const isLoggedIn = username !== null;
+    const username = session?.username ?? null;
+    const isLoggedIn = session !== null;
+    const admin = await getAdminSession();
 
     return (
         <div className="px-4 py-12">
@@ -50,6 +52,15 @@ export default async function AccountPage() {
                             className="rounded-full border border-stage-text px-6 py-3 font-semibold hover:bg-stage-surface-hi"
                         >
                             Log In / Sign Up
+                        </Link>
+                    )}
+
+                    {admin && (
+                        <Link
+                            href="/admin"
+                            className="rounded-full border border-stage-gold px-6 py-3 font-semibold text-stage-gold hover:bg-stage-surface-hi"
+                        >
+                            Admin Dashboard
                         </Link>
                     )}
                 </div>

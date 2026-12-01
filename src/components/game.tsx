@@ -8,10 +8,16 @@ import { GameBoard } from "./gameBoard";
 import { TitleSearch } from "./titleSearch";
 import { MultipleChoice } from "./multipleChoice";
 import GameResults from "./gameResults";
+import type { ReactNode } from "react";
 
 const MAX_GUESSES = 8;
 
-export function Game() {
+type GameProps = {
+    isLoggedIn: boolean;
+    history: ReactNode;
+};
+
+export function Game({ isLoggedIn, history }: GameProps) {
     const [shows, setShows] = useState<ShowOption[]>([]);
     const [guesses, setGuesses] = useState<PublicGuessResult[]>([]);
     const [submitting, setSubmitting] = useState(false);
@@ -123,7 +129,11 @@ export function Game() {
                     gameOver={gameOver}
                     won={won}
                     guesses={guesses.length}
-                />
+                    maxGuesses = {MAX_GUESSES}
+                    isLoggedIn = {isLoggedIn}
+                >
+                    {history}
+                </GameResults>
                 
             </div>
         </MotionConfig>
