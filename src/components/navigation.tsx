@@ -45,9 +45,6 @@ function Navigation({isLoggedIn}: {isLoggedIn: boolean}) {
           </Link>
         </li>
         <li>
-          <Link href="/history">History</Link>
-        </li>
-        <li>
           <Link href="/account">Account</Link>
         </li>
         <li>

@@ -25,3 +25,6 @@ export type ShowOption = Pick<Show, "id" | "title" | "releaseYear">
 export type PublicGuessResult = Omit<GuessResult, "show"> & {
     show: Omit<Show, "day">
 }
+
+// A player's saved win for today (see server/games/getTodaysWin)
+export type TodaysWin = { guesses: number; showTitle: string }
