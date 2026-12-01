@@ -30,8 +30,7 @@ All of our application code lives inside the **`src/`** directory. We use a **Se
 src/
 ├── app/                        # Transport & Routing Layer (Pages & API endpoints)
 │   ├── (auth)/
-│   │   ├── login/login.tsx     # Login screen
-│   │   └── signup/page.tsx     # Signup screen (/signup)
+│   │   ├── login/login.tsx     # Combined login and signup screen
 │   ├── api/users/route.ts      # REST API route handler
 │   ├── favicon.ico             # Site icon
 │   ├── layout.tsx              # Root Layout (shared Header, Nav, and page wrapper)
@@ -114,7 +113,7 @@ When a user submits a form on the website, data will flow through the applicatio
 [ User Submits Form in Browser ]
               │
               ▼
-    1. src/app/(auth)/signup/page.tsx (UI page captures click)
+    1. src/app/(auth)/login/page.tsx (UI page handles signup submission)
               │
               ▼
     2. src/app/api/users/route.ts (API route receives payload)
