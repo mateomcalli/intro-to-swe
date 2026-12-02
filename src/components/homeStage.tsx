@@ -32,12 +32,14 @@ type HomeStageProps = {
     isLoggedIn: boolean;
     history: ReactNode;
     solvedToday: TodaysWin | null;
+    isAdmin: boolean;
 };
 
 export function HomeStage({
     isLoggedIn,
     history,
     solvedToday,
+    isAdmin,
 }: HomeStageProps) {
     const { layout, setCurtains, moveCurtains, setCurtainsInFront } = useStage();
     const [phase, setPhase] = useState<Phase>("title");
@@ -152,7 +154,7 @@ export function HomeStage({
                     style={game}
                     aria-label="Game"
                 >
-                    <Game isLoggedIn={isLoggedIn} history={history} solvedToday={solvedToday} />
+                    <Game isLoggedIn={isLoggedIn} history={history} solvedToday={solvedToday} isAdmin={isAdmin} />
                 </section>
             )}
 

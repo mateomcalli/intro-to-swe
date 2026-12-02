@@ -19,3 +19,7 @@ export const getDayOfYear = (date: Date = new Date()) => {
     const today = Date.UTC(year, Number(parts.month) - 1, Number(parts.day));
     return Math.floor((today - startOfYear) / 86400000) + 1;
 };
+
+export const getPuzzleDate = (date: Date = new Date()) => {
+    return date.toLocaleDateString("en-CA", { timeZone: PUZZLE_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
+}

@@ -14,6 +14,7 @@ export default async function Home() {
             isLoggedIn={session !== null}
             history={session ? <HistoryPage /> : null}
             solvedToday={solvedToday}
+            isAdmin={isAdmin}
         />
     );
 }

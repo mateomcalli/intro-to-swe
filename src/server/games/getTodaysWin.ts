@@ -5,9 +5,10 @@ import { db } from "../db/client";
 import { getTargetShow } from "../shows/getShows";
 
 import type { TodaysWin } from "@/types";
+import { getPuzzleDate } from "@/lib/getDayOfYear";
 
 export const getTodaysWin = async (userId: string): Promise<TodaysWin | null> => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = getPuzzleDate();
     const response = await db.send(new GetCommand({
         TableName: "pilot-games",
         Key: { userId, puzzleDate: today },

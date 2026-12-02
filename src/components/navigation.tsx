@@ -13,6 +13,7 @@ function Navigation({isLoggedIn}: {isLoggedIn: boolean}) {
   const handleLogout = async () => {
     try {
       await axios.post("/api/logout");
+      if(pathname === "/") window.dispatchEvent(new Event(HOME_EVENT));
       router.push("/");
       router.refresh();
     } catch (err) {

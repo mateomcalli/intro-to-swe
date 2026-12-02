@@ -9,6 +9,8 @@ const REVEAL_DELAY_MS = 1100;
 
 type GameResultsProps = {
     gameOver: boolean;
+    alreadyPlayed?: boolean;
+    skipAutoOpen?: boolean;
     won: boolean;
     guesses: number;
     maxGuesses: number;
@@ -19,6 +21,8 @@ type GameResultsProps = {
 
 export default function GameResults({
     gameOver,
+    alreadyPlayed,
+    skipAutoOpen,
     won,
     guesses,
     maxGuesses,
@@ -31,20 +35,20 @@ export default function GameResults({
 
     useEffect(() => {
         const dialog = dialogRef.current;
-        if (!gameOver || !dialog || dialog.open) return;
+        if (!gameOver || !dialog || dialog.open || skipAutoOpen) return;
 
         const timer = setTimeout(() => {
             setCelebration((n) => n + 1);
             dialog.showModal();
             // opacity only: a transform on the dialog would pin the full-screen spotlight to it
             animate(dialog, { opacity: [0, 1] }, { duration: 0.4, ease: "easeOut" });
-        }, REVEAL_DELAY_MS);
+        }, alreadyPlayed ? 0 : REVEAL_DELAY_MS);
 
         return () => {
             clearTimeout(timer);
             dialog.close();
         };
-    }, [gameOver]);
+    }, [gameOver, skipAutoOpen, alreadyPlayed]);
 
     return (
         <>
@@ -81,7 +85,7 @@ export default function GameResults({
                         key={celebration}
                         showTitle={winningTitle ?? ""}
                         guesses={guesses}
-                        maxGuesses={maxGuesses}
+                        maxGuesses={maxGuesses -1}
                     />
                 ) : (
                     <>
@@ -89,10 +93,10 @@ export default function GameResults({
                             id="game-results-title"
                             className="text-center text-lg font-semibold text-[#ffc20e]"
                         >
-                            Out of guesses!
+                            {alreadyPlayed ? "Already played!" : "Out of guesses!"}
                         </h2>
 
-                        <p className="mt-2 text-center">Try again tomorrow!</p>
+                        <p className="mt-2 text-center">{alreadyPlayed ? "You've already played today's puzzle. Come back tomorrow!" : "Try again tomorrow!"}</p>
                     </>
                 )}
 
