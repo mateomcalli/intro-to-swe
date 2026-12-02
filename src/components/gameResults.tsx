@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { animate } from "motion/react";
 import { WinCelebration } from "./winCelebration";
 
-// the final guess row staggers its 7 tiles in (~0.7s); open the results once it's done
 const REVEAL_DELAY_MS = 1100;
 
 type GameResultsProps = {
@@ -14,7 +13,6 @@ type GameResultsProps = {
     guesses: number;
     maxGuesses: number;
     isLoggedIn: boolean;
-    // title of the show the player got right, shown on the win screen
     winningTitle?: string;
     children?: ReactNode;
 };
@@ -29,16 +27,14 @@ export default function GameResults({
     children,
 }: GameResultsProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
-    // bumped each time the dialog is reopened so the win animation replays
     const [celebration, setCelebration] = useState(0);
 
     useEffect(() => {
         const dialog = dialogRef.current;
         if (!gameOver || !dialog || dialog.open) return;
 
-        // let the last guess row finish revealing its tiles, then fade the dialog in
         const timer = setTimeout(() => {
-            setCelebration((n) => n + 1); // restart the win animations now that they're visible
+            setCelebration((n) => n + 1);
             dialog.showModal();
             // opacity only: a transform on the dialog would pin the full-screen spotlight to it
             animate(dialog, { opacity: [0, 1] }, { duration: 0.4, ease: "easeOut" });

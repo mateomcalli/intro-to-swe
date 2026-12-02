@@ -4,8 +4,6 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { getShowCover } from "@/lib/showCovers";
 
-// TVmaze portrait posters are 210x295, so keep that ratio to show the
-// whole poster without cropping.
 const POSTER_RATIO = 295 / 210;
 
 type ShowPosterProps = {
@@ -16,7 +14,6 @@ type ShowPosterProps = {
 export function ShowPoster({ title, width = 40 }: ShowPosterProps) {
     const height = Math.round(width * POSTER_RATIO);
 
-    // undefined = loading, null = no poster found
     const [cover, setCover] = useState<{ title: string; src: string | null } | undefined>();
 
     useEffect(() => {

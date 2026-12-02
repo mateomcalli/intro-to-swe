@@ -13,6 +13,8 @@ Before running the app for the first time, install all necessary dependencies by
 npm install
 ```
 
+Then create a `.env` file in the project root with `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, and `SESSION_SECRET` (the app won't start without `SESSION_SECRET`).
+
 ### 2. Running the Development Server
 Then, you should be able to start the app locally on your computer using the command:
 ```bash
@@ -29,31 +31,39 @@ All of our application code lives inside the **`src/`** directory. We use a **Se
 ```text
 src/
 ├── app/                        # Transport & Routing Layer (Pages & API endpoints)
-│   ├── (auth)/
-│   │   ├── login/login.tsx     # Combined login and signup screen
-│   ├── api/users/route.ts      # REST API route handler
-│   ├── favicon.ico             # Site icon
+│   ├── (auth)/login/page.tsx   # Combined login and signup screen
+│   ├── account/page.tsx        # Account page
+│   ├── admin/page.tsx          # Admin dashboard (admins only)
+│   ├── admin/stats/page.tsx    # Daily game statistics (admins only)
+│   ├── history/page.tsx        # Stats and game history
+│   ├── api/                    # API routes: game-results, guess, hint, login, logout,
+│   │                           #   multiple-choice, shows, users (each has a route.ts)
+│   ├── icon.png                # Site icon
 │   ├── layout.tsx              # Root Layout (shared Header, Nav, and page wrapper)
-│   ├── page.tsx                # Homepage (/ route)
+│   ├── page.tsx                # Homepage (/ route): title screen and game
 │   └── globals.css             # Global CSS styling
 │
 ├── server/                     # Database Access & Server Logic (Server-Only)
-│   └── db/
-│       ├── schema/user.ts      # Database schemas, with example User schema
-│       ├── client.ts           # Database connection logic
-│       └── users/
-│           ├── getAllUsers.ts  # Query: list users ('server-only')
-│           ├── createUser.ts   # Write: create a user ('server-only')
-│           └── getUser.ts      # Query: list a user by their username ('server-only')
+│   ├── db/
+│   │   ├── schema/user.ts      # Database schemas
+│   │   └── client.ts           # Database connection logic
+│   ├── users/                  # User queries: create, get, get all, login
+│   ├── game/                   # Game logic: comparing guesses, hints, multiple choice
+│   ├── games/                  # Saved game queries
+│   └── shows/                  # Show lookups and picking the daily show
 │
-├── components/                 # UI components, meant to be reusable across the project
-│   └── button.tsx              # Reusable button component
+├── components/                 # UI components (game board, search, stage, results, etc.)
 │
 ├── data/                       # Static data files
 │   └── tv_shows.json           # TV show data (title, rating, genres, network, etc.)
 │
-└── lib/                        # Third-party integrations and configurations
-    └── auth.ts                 # Auth helper functions and session interfaces
+└── lib/                        # Shared helpers and third-party integrations
+    ├── auth.ts                 # Login session helpers
+    ├── admin.ts                # Admin access check
+    ├── rateLimit.ts            # Rate limiting for sign ups
+    ├── getDayOfYear.ts         # Maps today's date to the daily show
+    ├── showCovers.ts           # Show posters from the TVmaze API
+    └── stage/                  # Pixel art stage drawing
 ```
 
 ---
@@ -63,7 +73,7 @@ src/
 ### 1. `src/app/` — Routing & Transport Layer
 
 - **What it does:** Handles URLs (routing) and receives incoming web requests.
-- **Key rule:** Code in `app/` should **not** write raw database logic. Instead, it imports helper functions from `src/server/db/`.
+- **Key rule:** Code in `app/` should **not** write raw database logic. Instead, it imports helper functions from `src/server/`.
 - **Main Files:**
   - `page.tsx`: The page template rendered when a user navigates to a URL.
   - `route.ts`: API endpoints used if an external service or mobile app needs JSON data.
@@ -119,7 +129,7 @@ When a user submits a form on the website, data will flow through the applicatio
     2. src/app/api/users/route.ts (API route receives payload)
               │
               ▼
-    3. src/server/db/users/createUser.ts (Database function validates and saves record)
+    3. src/server/users/createUser.ts (Database function validates and saves record)
               │
               ▼
     4. src/server/db/client.ts (Database connection completes operation)

@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLeadingGenreShows, isHintCategory, revealCategory } from "@/server/game/hints";
 
-// { category } -> { category, value }  the answer's value for that column
-// { narrow }   -> { genre, ids }       the answer's leading genre and every show tagged with it
 const POST = async (request: NextRequest) => {
     try {
         const { category, narrow } = await request.json()

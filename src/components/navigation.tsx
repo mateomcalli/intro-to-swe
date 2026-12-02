@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import axios from "axios";
 
-/** Fired when Home is clicked while already on the home page (e.g. mid-game). */
 export const HOME_EVENT = "pilot:home";
 
 //https://nextjs.org/docs/pages/building-your-application/routing/linking-and-navigating
@@ -30,7 +29,6 @@ function Navigation({isLoggedIn}: {isLoggedIn: boolean}) {
   }
 
   return (
-    // height is fixed (h-nav) so the stage background can start right below it
     <nav className="relative z-10 h-nav border-b-2 border-[#5c3c37] bg-[#2b1419] text-[#f1e4d3]">
       <ul className="flex h-full items-center gap-6 px-4 [&_a]:transition-colors [&_a:hover]:text-[#e8b77a]">
         <li>

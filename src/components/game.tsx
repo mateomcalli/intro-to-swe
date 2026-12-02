@@ -18,14 +18,11 @@ import type { ReactNode } from "react";
 
 const MAX_GUESSES = 8;
 const MAX_HINTS = 3;
-// hints 1 and 2 lock one of these columns green (first one not already known);
-// hint 3 narrows the search bar to shows with the answer's leading genre
 const REVEAL_ORDER: Category[] = ["network", "genres", "releaseYear", "contentRating", "seasons", "avgRuntimeMinutes", "imdbRating"];
 
 type GameProps = {
     isLoggedIn: boolean;
     history: ReactNode;
-    // set when the player already won today (never for admins); the game is locked until tomorrow
     solvedToday: TodaysWin | null;
 };
 
@@ -63,7 +60,6 @@ export function Game({ isLoggedIn, history, solvedToday }: GameProps) {
     const gameOver = won || lost;
     const hintsLeft = MAX_HINTS - hintsUsed;
 
-    // every column known to be correct: unlocked by hints, or green in any guess
     const known = useMemo(() => {
         const result: KnownValues = { ...revealed };
         for (const guess of guesses) {
@@ -177,7 +173,6 @@ export function Game({ isLoggedIn, history, solvedToday }: GameProps) {
 
     const HintIcon = hintsLeft === 1 ? Zap : Lightbulb;
 
-    // already won today: show the same win screen instead of the board
     if (solvedToday) {
         return (
             <div className="flex w-full justify-center px-4 py-6">
@@ -200,7 +195,6 @@ export function Game({ isLoggedIn, history, solvedToday }: GameProps) {
     }
 
     return (
-        // respect the OS "reduce motion" setting for every animation in the game
         <MotionConfig reducedMotion="user">
             <div className="flex w-full flex-col items-center gap-5 px-4 py-4">
                 <div className="flex w-full max-w-[473px] flex-col gap-2">

@@ -11,7 +11,6 @@ const POST = async (request: NextRequest) => {
 
         const result = guess(name)
 
-        // strip `day` so a guess never reveals the daily schedule
         const { day: _day, ...show } = result.show
         return NextResponse.json({ result: { ...result, show } })
     } catch (e) {

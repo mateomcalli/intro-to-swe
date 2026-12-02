@@ -5,9 +5,7 @@ import { KnownRow, type KnownValues } from "./knownRow";
 
 type GameBoardProps = {
     guesses: PublicGuessResult[];
-    // shown once the player has used a hint
     known?: KnownValues | null;
-    // replaces the "Your guesses" label in the header (e.g. the guesses-left meter)
     meter?: ReactNode;
 };
 

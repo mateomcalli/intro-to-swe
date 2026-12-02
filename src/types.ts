@@ -1,6 +1,6 @@
 export type Show = {
     id: string;
-    day: number; // this value is used to figure out whether or not a show should be the day's target show
+    day: number;
     title: string;
     imdbRating: number;
     genres: string[];
@@ -19,12 +19,11 @@ export type GuessResult = {
     hints: Record<"genres" | "releaseYear" | "network" | "seasons" | "imdbRating" | "avgRuntimeMinutes" | "contentRating", Hint>
 }
 
-// Client-facing data returned by /api/shows and /api/guess 
+
 export type ShowOption = Pick<Show, "id" | "title" | "releaseYear">
 
 export type PublicGuessResult = Omit<GuessResult, "show"> & {
     show: Omit<Show, "day">
 }
 
-// A player's saved win for today (see server/games/getTodaysWin)
 export type TodaysWin = { guesses: number; showTitle: string }

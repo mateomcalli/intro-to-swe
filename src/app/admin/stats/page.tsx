@@ -141,10 +141,6 @@ export default async function AdminStatsPage({
           Daily Statistics
         </h1>
 
-        <p className="mt-2 text-center text-sm text-stage-muted">
-          Saved results from logged-in players. Dates use UTC.
-        </p>
-
         <form
           action="/admin/stats"
           method="get"
@@ -195,7 +191,7 @@ export default async function AdminStatsPage({
 
         {gamesPlayed === 0 && (
           <p className="mt-6 text-center text-stage-muted">
-            No compatible completed results for this date.
+            No games completed on this date.
           </p>
         )}
 

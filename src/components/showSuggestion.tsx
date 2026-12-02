@@ -12,7 +12,6 @@ type ShowSuggestionProps = {
     onHover: () => void;
 };
 
-// Bolds the part of the title that matches what the user typed
 function HighlightedTitle({ title, query }: { title: string; query: string }) {
     const start = title.toLowerCase().indexOf(query.trim().toLowerCase());
     if (!query.trim() || start === -1) return <>{title}</>;

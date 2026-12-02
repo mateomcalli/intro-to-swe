@@ -10,7 +10,6 @@ export default async function AccountPage() {
     const admin = await getAdminSession();
 
     return (
-        // no side padding here: the stats box below brings its own px-4, so on phones both boxes end up the same width
         <div className="py-12">
             <div className="px-4">
             <section className="mx-auto w-full max-w-2xl rounded-xl border border-stage-border bg-stage-surface p-6 text-center text-stage-text shadow-lg">
@@ -63,7 +62,6 @@ export default async function AccountPage() {
             </section>
             </div>
 
-            {/* statistics + game history live here instead of a separate History tab */}
             {isLoggedIn && <HistoryPage />}
         </div>
     );

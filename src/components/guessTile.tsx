@@ -3,14 +3,12 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { motion, type Variants } from "motion/react";
 
-// "match" = correct, "close" = near / partially right, "far" = wrong
 export type TileVariant = "match" | "close" | "far";
 export type TileDirection = "up" | "down";
 
 type GuessTileProps = {
     value: string;
     variant: TileVariant;
-    // arrow pointing toward the answer (for numeric categories)
     direction?: TileDirection;
     width: number;
 };
@@ -21,7 +19,6 @@ const variantStyles: Record<TileVariant, string> = {
     far: "bg-feedback-far border-feedback-far",
 };
 
-// Reveal animation. The parent row (GuessRow) staggers these across its tiles.
 export const tileReveal: Variants = {
     hidden: { opacity: 0, y: 6, scale: 0.96 },
     visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.3, ease: "easeOut" } },
