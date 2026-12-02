@@ -10,7 +10,7 @@ const encodedKey = new TextEncoder().encode(secret);
 
 
 export async function createSession(userId: string, username: string) {
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days from now
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     const session = await new SignJWT({ userId, username })
         .setProtectedHeader({ alg: "HS256" })
         .setIssuedAt()

@@ -2,7 +2,6 @@
 
 import { motion } from "motion/react";
 
-// pixel-art motion: hold each keyframe, then jump
 const stepped = (t: number) => (t < 1 ? 0 : 1);
 
 const GOLD = "#ffc20e";
@@ -15,8 +14,6 @@ type GuessMeterProps = {
     finalRound: boolean;
 };
 
-// A row of pixel "tickets", one per guess. Each guess tears one off with a stepped flash;
-// when only a couple are left they blink red.
 export function GuessMeter({ used, max, finalRound }: GuessMeterProps) {
     const left = Math.max(0, max - used);
     const low = left > 0 && left <= 2;
@@ -28,13 +25,11 @@ export function GuessMeter({ used, max, finalRound }: GuessMeterProps) {
                     const spent = i < used;
                     return (
                         <motion.span
-                            // remount when a ticket gets spent so its tear-off plays
                             key={`${i}-${spent}`}
                             className="block"
                             style={{
                                 width: 8,
                                 height: 12,
-                                // hollow stub vs. filled ticket with a 2px highlight on top
                                 background: spent ? "transparent" : low ? WARN : GOLD,
                                 boxShadow: spent
                                     ? "inset 0 0 0 2px #5c3c37"

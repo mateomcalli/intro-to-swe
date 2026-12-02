@@ -7,10 +7,8 @@ import { VIEW_HEIGHT, VIEW_LEFT, VIEW_WIDTH } from "@/lib/stage/renderStage";
 import { paintStage, stageCanvasClass, useStage } from "./stageProvider";
 import { ShowPoster } from "./showPoster";
 
-// pixel-art motion: hold each keyframe, then jump
 const stepped = (t: number) => (t < 1 ? 0 : 1);
 
-// same "old lamp" timing as the home screen: stutter on, then flicker now and then
 const WARM_UP = { opacity: [0, 0.8, 0.1, 0.9, 0.3, 1] };
 const WARM_UP_TIMING = { duration: 0.9, times: [0, 0.12, 0.25, 0.45, 0.6, 1], ease: "linear" as const };
 const FLICKER = { opacity: [1, 1, 0.8, 1, 1, 0.55, 0.95, 0.7, 1, 1] };
@@ -21,17 +19,10 @@ const FLICKER_TIMING = {
     repeat: Infinity,
 };
 
-// wait for the dialog's fade-in to settle before measuring where the title is
 const MEASURE_DELAY_MS = 450;
-// pool size relative to the title + card block, and how much brighter than the home screen
 const POOL_SIZE = 1.45;
 const LIGHT_BOOST = 1.8;
 
-/**
- * The home screen spotlight, drawn the same way: a full-screen canvas on the stage's pixel grid,
- * with the lamp in its usual spot off screen up and to the left. The pool of light is placed
- * on whatever `target` is (the title + show card), so the beam crosses the screen into the dialog.
- */
 function Spotlight({ target }: { target: RefObject<HTMLElement | null> }) {
     const { layout } = useStage();
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -43,7 +34,6 @@ function Spotlight({ target }: { target: RefObject<HTMLElement | null> }) {
             const el = target.current;
             if (!el) return;
             const box = el.getBoundingClientRect();
-            // screen position of stage pixel (VIEW_LEFT, 0), to convert screen px -> stage px
             const origin = layout.rect(VIEW_LEFT, 0, VIEW_LEFT + 1, 1);
             const raster = renderSpotlight({
                 x: (box.left + box.width / 2 - origin.left) / layout.scale + VIEW_LEFT,
@@ -51,7 +41,6 @@ function Spotlight({ target }: { target: RefObject<HTMLElement | null> }) {
                 rx: (box.width / 2 / layout.scale) * POOL_SIZE,
                 ry: (box.height / 2 / layout.scale) * POOL_SIZE,
             });
-            // brighter than the home screen version (only this copy of the raster is changed)
             for (let i = 3; i < raster.data.length; i += 4) raster.data[i] *= LIGHT_BOOST;
             paintStage(canvasRef.current, raster);
         };
@@ -91,11 +80,9 @@ export function WinCelebration({ showTitle, guesses, maxGuesses }: WinCelebratio
     const litRef = useRef<HTMLDivElement>(null);
 
     return (
-        // pt-24: the spotlight's pool reaches ~45px above the title, so this leaves ~60px to the popup's top edge
         <div className="relative flex flex-col items-center gap-8 px-4 pt-24 pb-6 text-center">
             <Spotlight target={litRef} />
 
-            {/* the spotlight's pool of light lands on this block */}
             <div ref={litRef} className="relative flex flex-col items-center gap-8">
                 <h2 id="game-results-title" className="relative text-3xl font-bold text-[#ffc20e]">
                     You got it!
@@ -116,8 +103,6 @@ export function WinCelebration({ showTitle, guesses, maxGuesses }: WinCelebratio
                 </motion.div>
             </div>
 
-            {/* one square per guess, filling in left to right */}
-            {/* extra 40px so the tally sits clear of the spotlight's pool */}
             <div className="relative mt-10 flex flex-col items-center gap-3">
                 <div className="flex gap-2" aria-hidden>
                     {Array.from({ length: maxGuesses }, (_, i) => (

@@ -26,7 +26,6 @@ const loginUser = async (username: string, password: string) => {
         throw new PasswordInvalidError("Incorrect password")
     }
     
-    // removes the hash from the object in dynamodb to send to frontend
     const { password: _hash, ...safeUser } = user
     return safeUser
 }

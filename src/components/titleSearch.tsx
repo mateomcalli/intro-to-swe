@@ -9,10 +9,8 @@ const MAX_SUGGESTIONS = 5;
 
 type TitleSearchProps = {
     shows: ShowOption[];
-    // shows already guessed, hidden from suggestions
     excludeIds: Set<string>;
     disabled?: boolean;
-    // a guess is in flight: keep typing allowed, but hold off on selecting
     busy?: boolean;
     onSelect: (show: ShowOption) => void;
 };
@@ -25,7 +23,6 @@ function findMatches(shows: ShowOption[], query: string, excludeIds: Set<string>
         .filter((show) => !excludeIds.has(show.id))
         .map((show) => ({ show, index: show.title.toLowerCase().indexOf(q) }))
         .filter(({ index }) => index !== -1)
-        // titles that start with the query come first
         .sort((a, b) => a.index - b.index || a.show.title.localeCompare(b.show.title))
         .slice(0, MAX_SUGGESTIONS)
         .map(({ show }) => show);
@@ -41,7 +38,7 @@ export function TitleSearch({ shows, excludeIds, disabled = false, busy = false,
     const showList = open && query.trim().length > 0;
 
     const select = (show: ShowOption) => {
-        if (busy) return; // keep the query so the user can press Enter again
+        if (busy) return;
         onSelect(show);
         setQuery("");
         setOpen(false);

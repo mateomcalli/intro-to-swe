@@ -39,7 +39,6 @@ export function GuessRow({ guessNumber, result }: GuessRowProps) {
             className="flex items-center gap-1.5"
             initial="hidden"
             animate="visible"
-            // reveal tiles left to right, 60ms apart
             transition={{ delayChildren: stagger(0.06) }}
         >
             <div className="flex h-16 shrink-0 items-center gap-2.5" style={{ width: TITLE_COLUMN_WIDTH }}>

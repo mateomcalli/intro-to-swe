@@ -5,17 +5,6 @@ import getUser from "./getUser";
 
 const bcrypt = require('bcrypt')
 
-/*
-export interface User {
-    userId: number;
-    username: string;
-    password: string;
-    gamesPlayed: number;
-    gamesWon: number;
-    adminStatus: boolean;
-}
-*/
-
 export class UsernameTakenError extends Error {}
 
 const createUser = async (userData: User) => {

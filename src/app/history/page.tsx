@@ -100,7 +100,6 @@ export default function HistoryPage() {
   const winPercentage =
     games.length === 0 ? 0 : Math.round((wins / games.length) * 100);
 
-  // Calculate streaks from oldest to newest.
   const sortedGames = [...games].sort(
     (a, b) => getDay(a.date) - getDay(b.date)
   );
@@ -124,7 +123,6 @@ export default function HistoryPage() {
     previousDay = day;
   }
 
-  // Yesterday's streak remains active until today's puzzle is missed/lost.
   let currentStreak = 0;
 
   if (
@@ -222,7 +220,7 @@ if (error) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <caption className="sr-only">Sample game results</caption>
+              <caption className="sr-only">Game history</caption>
 
               <thead>
                 <tr className="border-b border-stage-border text-stage-muted">
