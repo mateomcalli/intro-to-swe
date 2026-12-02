@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { getAdminSession } from "@/lib/admin";
+import HistoryPage from "../history/page";
 
 export default async function AccountPage() {
     const session = await getSession();
@@ -9,8 +10,10 @@ export default async function AccountPage() {
     const admin = await getAdminSession();
 
     return (
-        <div className="px-4 py-12">
-            <section className="mx-auto w-full max-w-md rounded-xl border border-stage-border bg-stage-surface p-8 text-center text-stage-text shadow-lg">
+        // no side padding here: the stats box below brings its own px-4, so on phones both boxes end up the same width
+        <div className="py-12">
+            <div className="px-4">
+            <section className="mx-auto w-full max-w-2xl rounded-xl border border-stage-border bg-stage-surface p-6 text-center text-stage-text shadow-lg">
                 <h1 className="text-2xl font-semibold">
                     Account
                 </h1>
@@ -39,14 +42,7 @@ export default async function AccountPage() {
                         Play Today’s Puzzle
                     </Link>
 
-                    {isLoggedIn ? (
-                        <Link
-                            href="/history"
-                            className="rounded-full border border-stage-text px-6 py-3 font-semibold hover:bg-stage-surface-hi"
-                        >
-                            Game History
-                        </Link>
-                    ) : (
+                    {!isLoggedIn && (
                         <Link
                             href="/login"
                             className="rounded-full border border-stage-text px-6 py-3 font-semibold hover:bg-stage-surface-hi"
@@ -65,6 +61,10 @@ export default async function AccountPage() {
                     )}
                 </div>
             </section>
+            </div>
+
+            {/* statistics + game history live here instead of a separate History tab */}
+            {isLoggedIn && <HistoryPage />}
         </div>
     );
 }

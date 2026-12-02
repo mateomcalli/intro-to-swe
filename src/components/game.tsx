@@ -2,22 +2,34 @@
 
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
+import { Lightbulb, Zap } from "lucide-react";
 import { MotionConfig } from "motion/react";
-import type { PublicGuessResult, ShowOption } from "@/types";
+import Link from "next/link";
+import type { PublicGuessResult, ShowOption, TodaysWin } from "@/types";
 import { GameBoard } from "./gameBoard";
 import { TitleSearch } from "./titleSearch";
 import { MultipleChoice } from "./multipleChoice";
 import GameResults from "./gameResults";
+import { ChargedFrame } from "./chargedFrame";
+import { GuessMeter } from "./guessMeter";
+import { WinCelebration } from "./winCelebration";
+import type { Category, KnownValues } from "./knownRow";
 import type { ReactNode } from "react";
 
 const MAX_GUESSES = 8;
+const MAX_HINTS = 3;
+// hints 1 and 2 lock one of these columns green (first one not already known);
+// hint 3 narrows the search bar to shows with the answer's leading genre
+const REVEAL_ORDER: Category[] = ["network", "genres", "releaseYear", "contentRating", "seasons", "avgRuntimeMinutes", "imdbRating"];
 
 type GameProps = {
     isLoggedIn: boolean;
     history: ReactNode;
+    // set when the player already won today (never for admins); the game is locked until tomorrow
+    solvedToday: TodaysWin | null;
 };
 
-export function Game({ isLoggedIn, history }: GameProps) {
+export function Game({ isLoggedIn, history, solvedToday }: GameProps) {
     const [shows, setShows] = useState<ShowOption[]>([]);
     const [guesses, setGuesses] = useState<PublicGuessResult[]>([]);
     const [submitting, setSubmitting] = useState(false);
@@ -30,6 +42,11 @@ export function Game({ isLoggedIn, history }: GameProps) {
     const [saveMessage, setSaveMessage] = useState("");
     const [saveAttempt, setSaveAttempt] = useState(0);
     const [saveFailed, setSaveFailed] = useState(false);
+
+    const [revealed, setRevealed] = useState<KnownValues>({});
+    const [hintsUsed, setHintsUsed] = useState(0);
+    const [hintBusy, setHintBusy] = useState(false);
+    const [narrowed, setNarrowed] = useState<{ genre: string; ids: Set<string> } | null>(null);
 
     useEffect(() => {
         axios
@@ -44,6 +61,26 @@ export function Game({ isLoggedIn, history }: GameProps) {
     const finalRound = !won && guesses.length === MAX_GUESSES;
     const lost = !won && guesses.length > MAX_GUESSES;
     const gameOver = won || lost;
+    const hintsLeft = MAX_HINTS - hintsUsed;
+
+    // every column known to be correct: unlocked by hints, or green in any guess
+    const known = useMemo(() => {
+        const result: KnownValues = { ...revealed };
+        for (const guess of guesses) {
+            for (const key of Object.keys(guess.hints) as Category[]) {
+                if (guess.hints[key] === "correct" && !result[key]) {
+                    result[key] = { value: guess.show[key], fromHint: false };
+                }
+            }
+        }
+        return result;
+    }, [guesses, revealed]);
+
+    const searchShows = useMemo(
+        () => (narrowed ? shows.filter((show) => narrowed.ids.has(show.id)) : shows),
+        [shows, narrowed],
+    );
+    const matchingLeft = searchShows.filter((show) => !guessedIds.has(show.id)).length;
     
     useEffect(() => {
         if(finalRound) {
@@ -115,6 +152,53 @@ export function Game({ isLoggedIn, history }: GameProps) {
     };
     }, [gameOver, isLoggedIn, guesses, puzzleDate, saveAttempt]);
 
+    const takeHint = async () => {
+        if (hintBusy || gameOver || hintsLeft === 0) return;
+        const category = REVEAL_ORDER.find((c) => !known[c]);
+
+        setHintBusy(true);
+        setError(null);
+        try {
+            if (hintsLeft === 1 || !category) {
+                const res = await axios.post<{ genre: string; ids: string[] }>("/api/hint", { narrow: true });
+                setNarrowed({ genre: res.data.genre, ids: new Set(res.data.ids) });
+                setHintsUsed(MAX_HINTS);
+            } else {
+                const res = await axios.post<{ value: PublicGuessResult["show"][Category] }>("/api/hint", { category });
+                setRevealed((prev) => ({ ...prev, [category]: { value: res.data.value, fromHint: true } }));
+                setHintsUsed((n) => n + 1);
+            }
+        } catch {
+            setError("Couldn't get a hint.");
+        } finally {
+            setHintBusy(false);
+        }
+    };
+
+    const HintIcon = hintsLeft === 1 ? Zap : Lightbulb;
+
+    // already won today: show the same win screen instead of the board
+    if (solvedToday) {
+        return (
+            <div className="flex w-full justify-center px-4 py-6">
+                <div
+                    className="w-full max-w-2xl border-2 border-stage-gold bg-stage-surface p-4 text-stage-text"
+                    style={{ boxShadow: "6px 6px 0 #0d0607" }}
+                >
+                    <WinCelebration
+                        showTitle={solvedToday.showTitle}
+                        guesses={solvedToday.guesses}
+                        maxGuesses={MAX_GUESSES}
+                    />
+                    <p className="pb-2 text-center text-sm text-stage-muted">
+                        Come back tomorrow for a new show.{" "}
+                        <Link href="/account" className="text-stage-gold underline">View your stats</Link>
+                    </p>
+                </div>
+            </div>
+        );
+    }
+
     return (
         // respect the OS "reduce motion" setting for every animation in the game
         <MotionConfig reducedMotion="user">
@@ -122,23 +206,36 @@ export function Game({ isLoggedIn, history }: GameProps) {
                 <div className="flex w-full max-w-[473px] flex-col gap-2">
                     {!finalRound && (
                         <div className="flex items-center gap-2">
-                            <TitleSearch
-                                shows={shows}
-                                excludeIds={guessedIds}
-                                disabled={gameOver}
-                                busy={submitting}
-                                onSelect={submitGuess}
-                            />
-                            {/* hint logic coming soon */}
+                            <ChargedFrame active={narrowed !== null && !gameOver}>
+                                <TitleSearch
+                                    shows={searchShows}
+                                    excludeIds={guessedIds}
+                                    disabled={gameOver}
+                                    busy={submitting}
+                                    onSelect={submitGuess}
+                                />
+                            </ChargedFrame>
                             <button
                                 type="button"
-                                disabled
-                                title="Hints are coming soon"
-                                className="h-10 w-[88px] shrink-0 border-2 border-stage-border bg-stage-surface text-sm font-semibold uppercase tracking-[0.15em] text-stage-text shadow-[4px_4px_0_#0d0607] disabled:cursor-not-allowed disabled:opacity-60"
+                                onClick={takeHint}
+                                disabled={hintBusy || gameOver || hintsLeft === 0}
+                                title={
+                                    hintsLeft === 0 ? "No hints left"
+                                    : hintsLeft === 1 ? "Last hint: limit the search to the answer's main genre"
+                                    : "Lock in one category of the answer"
+                                }
+                                className="flex h-10 w-[88px] shrink-0 items-center justify-center gap-1.5 border-2 border-stage-border bg-stage-surface text-sm font-semibold uppercase tracking-[0.15em] text-stage-text shadow-[4px_4px_0_#0d0607] transition-colors hover:cursor-pointer hover:text-stage-gold disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:text-stage-text"
                             >
-                                Hint
+                                <HintIcon size={14} aria-hidden />
+                                <span>{hintsLeft}</span>
+                                <span className="sr-only">{hintsLeft === 1 ? "hint left" : "hints left"}</span>
                             </button>
                         </div>
+                    )}
+                    {narrowed && !gameOver && !finalRound && (
+                        <p className="text-xs text-[#ffd27d]" role="status">
+                            Search limited to {narrowed.genre} shows ({matchingLeft} left)
+                        </p>
                     )}
                     {finalRound && multipleChoiceOptions.length > 0 && (
                         <MultipleChoice
@@ -168,14 +265,11 @@ export function Game({ isLoggedIn, history }: GameProps) {
                     </p>
                 )}
 
-                {!gameOver && !finalRound && (
-                    <p className="text-center text-lg font-semibold text-[#ffc20e]" role="status">
-                        Guesses left: {remainingGuesses}
-                    </p>
-                )}
-                
-
-                <GameBoard guesses={guesses} />
+                <GameBoard
+                    guesses={guesses}
+                    known={hintsUsed > 0 ? known : null}
+                    meter={gameOver ? null : <GuessMeter used={MAX_GUESSES - remainingGuesses} max={MAX_GUESSES} finalRound={finalRound} />}
+                />
 
                 {gameOver && isLoggedIn && (
                     <div className="text-center text-sm text-stage-muted">
@@ -199,6 +293,7 @@ export function Game({ isLoggedIn, history }: GameProps) {
                     guesses={guesses.length}
                     maxGuesses = {MAX_GUESSES}
                     isLoggedIn = {isLoggedIn}
+                    winningTitle={won ? guesses[guesses.length - 1]?.show.title : undefined}
                 >
                     {history}
                 </GameResults>
