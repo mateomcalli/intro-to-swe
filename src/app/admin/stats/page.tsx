@@ -4,6 +4,7 @@ import { paginateScan } from "@aws-sdk/lib-dynamodb";
 import { getSession } from "@/lib/auth";
 import getUser from "@/server/users/getUser";
 import { db } from "@/server/db/client";
+import { getPuzzleDate } from "@/lib/getDayOfYear";
 
 type PageProps = {
   searchParams: Promise<{
@@ -30,7 +31,7 @@ export default async function AdminStatsPage({
   }
 
   const params = await searchParams;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getPuzzleDate();
   const date = typeof params.date === "string" ? params.date : today;
 
   const parsedDate = new Date(`${date}T00:00:00Z`);
@@ -142,7 +143,7 @@ export default async function AdminStatsPage({
         </h1>
 
         <p className="mt-2 text-center text-sm text-stage-muted">
-          Saved results from logged-in players. Dates use UTC.
+          Saved results from logged-in players. Dates use Eastern Time.
         </p>
 
         <form

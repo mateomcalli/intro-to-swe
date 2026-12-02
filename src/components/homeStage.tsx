@@ -11,6 +11,7 @@ import { PixelLogo } from "./pixelLogo";
 import { Game } from "./game";
 import { HOME_EVENT } from "./navigation";
 import type { ReactNode } from "react";
+import type { TodaysWin } from "@/types";
 
 // Areas of the stage (in stage pixel coordinates) that page content is placed in.
 // Title: logo + button, centered in the open stage between the bottom of the
@@ -30,11 +31,15 @@ const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
 type HomeStageProps = {
     isLoggedIn: boolean;
     history: ReactNode;
+    solvedToday: TodaysWin | null;
+    isAdmin: boolean;
 };
 
 export function HomeStage({
     isLoggedIn,
     history,
+    solvedToday,
+    isAdmin,
 }: HomeStageProps) {
     const { layout, setCurtains, moveCurtains, setCurtainsInFront } = useStage();
     const [phase, setPhase] = useState<Phase>("title");
@@ -149,7 +154,7 @@ export function HomeStage({
                     style={game}
                     aria-label="Game"
                 >
-                    <Game isLoggedIn={isLoggedIn} history={history} />
+                    <Game isLoggedIn={isLoggedIn} history={history} solvedToday={solvedToday} isAdmin={isAdmin} />
                 </section>
             )}
 

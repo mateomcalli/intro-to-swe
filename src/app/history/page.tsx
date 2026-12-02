@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import Link from "next/link";
+import { getPuzzleDate } from "@/lib/getDayOfYear";
 
 type GameRecord = {
   id: string;
@@ -32,7 +33,7 @@ export default function HistoryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const today = getDay(new Date().toISOString().slice(0, 10));
+  const today = getDay(getPuzzleDate());
 
   useEffect(() => {
     let controller: AbortController | undefined;

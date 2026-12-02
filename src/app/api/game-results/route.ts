@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { db } from "@/server/db/client";
 import {getAllShows, getTargetShow,} from "@/server/shows/getShows";
 import { compare } from "@/server/game/guess";
+import { getPuzzleDate } from "@/lib/getDayOfYear";
 
 const MAX_GUESSES = 9;
 
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
     }
 
     const now = new Date();
-    const today = now.toISOString().slice(0, 10);
+    const today = getPuzzleDate(now);;
 
     if (puzzleDate !== today) {
       return NextResponse.json(
@@ -204,7 +205,7 @@ export async function GET() {
     for await (const page of pages) {
         games.push(...(page.Items ?? []));
     }
-    const today = new Date().toISOString().slice(0, 10);
+    const today = getPuzzleDate()
     const completedGame = games.find((game) => game.puzzleDate === today);
     if(completedGame && Array.isArray(completedGame.guessIds)) {
       const shows = getAllShows();
